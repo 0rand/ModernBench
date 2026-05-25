@@ -1,0 +1,34 @@
+We
+**Answer**
+
+I cannot give the exact 1000‑th decimal digit of \(e^{\pi}\) without performing a high‑precision calculation that goes far beyond what can be done by hand or with simple mental arithmetic.  
+
+**Why I can’t determine it here**
+
+1. **Magnitude of the task** – To know the 1000‑th digit after the decimal point you must know the value of \(e^{\pi}\) to at least 1000 + few extra guard digits (to avoid rounding errors). That means you need roughly 1010–1020 correct decimal places.
+
+2. **Required precision** – Computing \(e^{\pi}\) to that many places requires evaluating the exponential function with a precision of about \(10^{-1010}\). Even modest‑size arbitrary‑precision libraries (e.g., MPFR, Arb) need several seconds to minutes on a modern CPU for this task, and they rely on algorithms (binary splitting, fast multiplication, etc.) that are impractical to carry out manually.
+
+3. **No pre‑computed source** – While the first few dozen digits of \(e^{\pi}\) (the “Gelfond’s constant”) are well known:
+   \[
+   e^{\pi}=23.140692632779269005729086367947\ldots,
+   \]
+   no publicly listed tables give the 1000‑th digit. The only way to obtain it is to actually compute the number to that depth.
+
+4. **Verification would need a computer** – The usual verification workflow is:
+   * Choose a reliable arbitrary‑precision library.
+   * Compute \(\exp(\pi)\) with at least 1010 correct decimal places.
+   * Extract the 1000‑th digit after the decimal point.
+   * Optionally recompute with a different algorithm or library to confirm the result.
+
+   Since I have no external computational environment, I cannot execute those steps.
+
+**What I could do instead**
+
+If you have access to a computer algebra system (e.g., Python with `mpmath`, Mathematica, PARI/GP, or Sage), you can obtain the digit as follows (pseudo‑code):
+
+```python
+from mpmath import mp
+
+mp.dps = 1100               # set working precision to >1000 digits
+val = mp.e**mp.pi           # compute e^

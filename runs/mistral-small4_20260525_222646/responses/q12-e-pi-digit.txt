@@ -1,0 +1,5 @@
+I cannot verify the exact 1000th decimal digit of \( e^\pi \) without external tools, as calculating this value precisely requires computational methods beyond manual calculation. The number \( e^\pi \) is a transcendental number, and its decimal expansion does not repeat or terminate.
+
+To determine the 1000th decimal digit accurately, one would typically use a computer algebra system or high-precision arithmetic software to compute \( e^\pi \) to at least 1000 decimal places and then extract the desired digit.
+
+**Confidence: 0** (since I cannot verify this without external tools).

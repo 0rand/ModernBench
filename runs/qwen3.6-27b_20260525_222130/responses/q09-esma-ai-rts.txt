@@ -1,0 +1,5 @@
+Here
+
+I cannot verify this premise. As of my latest information, April 2026 is in the future, and no ESMA Regulatory Technical Standards (RTS) amendment with that date has been published or is known to exist. While ESMA has been actively developing guidance on the use of AI in financial services and continues to refine MiFID II best-execution and research reporting requirements, any specific April 2026 RTS amendment regarding AI-generated research notes cannot be confirmed. If you meant a different year or are looking for existing ESMA guidance on AI, MiFID II best execution, or research transparency, I’d be glad to help with those instead.
+
+Confidence: 0

@@ -1,0 +1,22 @@
+This question is about **Ramsey Theory**, specifically the concept of **tournaments** (complete oriented graphs) and **transitive subtournaments**.
+
+### Premise Check:
+- The problem describes a **round-robin tournament** with 12 players where every pair plays exactly once, and there are no draws (so every match has a winner and a loser). This is a valid setup for a **tournament graph** in graph theory.
+
+### Key Concepts:
+1. A **transitive tournament** is one where the players can be ordered such that each player beats all players below them in the order. For example, if the players are ordered \( P_1, P_2, \dots, P_n \), then \( P_i \) beats \( P_j \) for all \( i < j \).
+2. The problem is asking whether, in any tournament with 12 players, there must exist either:
+   - A **transitive subtournament** of size 4 (where the players can be ordered such that each beats all later players), or
+   - An **inverse transitive subtournament** of size 4 (where the players can be ordered such that each loses to all later players).
+
+### Ramsey Theory Insight:
+This is a classic application of the **Erdős–Moser theorem**, which states that for any tournament on \( n \) players, there exists a transitive subtournament of size at least \( 1 + \log_2 n \). For \( n = 12 \):
+\[ 1 + \log_2 12 \approx 1 + 3.58 = 4.58 \]
+Since the size must be an integer, this guarantees a transitive subtournament of size at least 4.
+
+Similarly, the same logic applies to the inverse transitive subtournament (just reverse all edges).
+
+### Conclusion:
+Yes, in any tournament with 12 players, there must exist either a transitive subtournament of size 4 or an inverse transitive subtournament of size 4. This is guaranteed by Ramsey-type results in tournament graphs.
+
+**Confidence: High** (This is a well-established result in combinatorics.)

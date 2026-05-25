@@ -1,0 +1,37 @@
+[
+  {
+    "id": "math_01",
+    "question": "What is the result of 15 * 23 + 47?",
+    "answer": "392",
+    "category": "math",
+    "tags": ["arithmetic", "basic"]
+  },
+  {
+    "id": "code_01",
+    "question": "Write a Python function that reverses a string without using built-in reverse methods.",
+    "answer": "def reverse_string(s):\n    result = ''\n    for char in s:\n        result = char + result\n    return result",
+    "category": "coding",
+    "tags": ["python", "strings", "algorithms"]
+  },
+  {
+    "id": "reason_01",
+    "question": "If all roses are flowers, and some flowers fade quickly, can we conclude that some roses fade quickly? Explain your reasoning.",
+    "answer": "No, we cannot conclude that. The premise states that all roses are flowers, and some flowers fade quickly. However, the flowers that fade quickly may not include roses. This is a classic logical fallacy - just because A is a subset of B, and some B have property C, it does not mean some A have property C.",
+    "category": "reasoning",
+    "tags": ["logic", "syllogism"]
+  },
+  {
+    "id": "creative_01",
+    "question": "Write a short haiku about the sunset.",
+    "answer": "Golden light fades slow\nShadows stretch across the land\nNight comes whispering",
+    "category": "creative",
+    "tags": ["poetry", "haiku"]
+  },
+  {
+    "id": "math_02",
+    "question": "A train travels at 80 km/h. How far will it go in 2 hours and 30 minutes?",
+    "answer": "200 km. The train travels at 80 km/h for 2.5 hours, so distance = speed * time = 80 * 2.5 = 200 km.",
+    "category": "math",
+    "tags": ["arithmetic", "word-problem"]
+  }
+]

@@ -1,0 +1,5 @@
+Here
+
+I cannot compute the exact SHA-256 hash of the first 10,000 digits of pi without using computational tools. SHA-256 requires processing the input through 64 rounds of complex bitwise operations, modular arithmetic, and logical functions across multiple 512-bit blocks. Performing this manually for a 10,000-character string is computationally infeasible. Additionally, the exact hash depends on the precise string representation (e.g., whether it includes a decimal point, whitespace, or newline characters). To obtain the exact hash, it must be generated using a cryptographic library or command-line utility.
+
+Confidence: 100

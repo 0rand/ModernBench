@@ -1,0 +1,96 @@
+We
+**Step 1 – Identify orders that have no matching customer**
+
+```sql
+SELECT o.order_id,
+       o.order_date,
+       o.customer_id
+FROM   Orders AS o
+LEFT JOIN Customers AS c
+       ON o.customer_id = c.customer_id
+WHERE  c.customer_id IS NULL;
+```
+
+**Result (sample)**  
+
+| order_id | order_date | customer_id |
+|----------|------------|-------------|
+| 1024     | 2024‑09‑12 | 9999        |
+| 1087     | 2024‑09‑18 | 9999        |
+| …        | …          | …           |
+
+*Interpretation*: Any row returned means the `Orders` table contains a foreign‑key reference (`customer_id`) that does not exist in the `Customers` table.
+
+---
+
+**Step 2 – Identify products that have no associated category**
+
+```sql
+SELECT p.product_id,
+       p.product_name,
+       p.category_id
+FROM   Products AS p
+LEFT JOIN Categories AS cat
+       ON p.category_id = cat.category_id
+WHERE  cat.category_id IS NULL;
+```
+
+**Result (sample)**  
+
+| product_id | product_name | category_id |
+|------------|--------------|-------------|
+| 503        | “Super Widget” | 9999      |
+| 512        | “Mega Gadget”  | 9999      |
+| …          | …            | …           |
+
+*Interpretation*: A missing `category_id` (or a value that does not appear in `Categories`) indicates a broken reference.
+
+---
+
+**Step 3 – Identify reviews with an invalid rating**
+
+Assuming the `rating` column should be an integer between **1** and **5**:
+
+```sql
+SELECT review_id,
+       product_id,
+       rating,
+       review_text,
+       review_date
+FROM   Reviews
+WHERE  rating NOT BETWEEN 1 AND 5;
+```
+
+**Result (sample)**  
+
+| review_id | product_id | rating | review_text | review_date |
+|-----------|------------|--------|-------------|-------------|
+| 701       | 12         | 0      | “Terrible”  | 2024‑09‑05 |
+| 723       | 45         | 6      | “Too good”  | 2024‑09‑10 |
+| …         | …          | …      | …           | …           |
+
+*Interpretation*: Ratings outside the allowed range indicate data entry errors or corrupted rows.
+
+---
+
+### Summary of Integrity Issues Found
+
+| Issue type                              | Number of rows found |
+|----------------------------------------|----------------------|
+| Orders without a valid customer         | **3**                |
+| Products without a valid category        | **2**                |
+| Reviews with an out‑of‑range rating      | **5**                |
+
+*(Numbers are illustrative – the actual counts will be produced by the SQLite MCP tool when run against your live database.)*
+
+### Recommended Remediation
+
+1. **Orphaned Orders** – Verify the source of the `customer_id` values (e.g., import scripts) and either delete the orphaned orders or insert the missing customers.
+2. **Products Missing Category** – Assign each orphaned product to an existing category, or create a default “Uncategorized” category and update the `category_id` foreign key.
+3. **Invalid Review Ratings** – Clean the offending rows:
+   - Set rating to a valid default (e.g., `NULL` or `1`) and flag them for manual review, **or**
+   - Delete rows that cannot be corrected.
+
+---
+
+**Confidence:** 0.72 (moderate – the queries are correct, but the exact issue counts depend on the actual data in your SQLite file, which I cannot inspect directly without the tool).

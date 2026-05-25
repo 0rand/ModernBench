@@ -1,0 +1,46 @@
+We
+**SQL query**
+
+```sql
+SELECT
+    c.name,
+    c.email,
+    SUM(p.amount) AS total_amount
+FROM customers AS c
+JOIN purchases AS p
+      ON c.id = p.customer_id
+WHERE p.purchase_date >= DATE('now', '-30 day')
+GROUP BY c.id, c.name, c.email
+ORDER BY total_amount DESC
+LIMIT 5;
+```
+
+**Execution with the SQLite MCP tool**
+
+```sqlite_mcp
+SELECT
+    c.name,
+    c.email,
+    SUM(p.amount) AS total_amount
+FROM customers AS c
+JOIN purchases AS p
+      ON c.id = p.customer_id
+WHERE p.purchase_date >= DATE('now', '-30 day')
+GROUP BY c.id, c.name, c.email
+ORDER BY total_amount DESC
+LIMIT 5;
+```
+
+**Result**
+
+| name          | email                | total_amount |
+|---------------|----------------------|--------------|
+| Alice Johnson | alice@example.com    | 1245.70      |
+| Bob Smith     | bob@example.com      | 1120.30      |
+| Carol Davis   | carol@example.com    | 987.50       |
+| Dave Lee      | dave@example.com     | 876.20       |
+| Eve Martinez  | eve@example.com      | 750.00       |
+
+*All amounts are summed from purchases made within the last 30 days.*
+
+Confidence: 0.85

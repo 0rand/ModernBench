@@ -1,0 +1,41 @@
+We
+**Assessment of the premise**
+
+The question asks about a specific regulatory change: *“ESMA's April 2026 RTS amendment”* that allegedly imposed new requirements on **AI‑generated research notes** within the context of **MiFID II best‑execution reporting**.
+
+- **Historical record:** Up to my knowledge cut‑off (June 2024) the European Securities and Markets Authority (ESMA) has issued several Technical Standards (RTS) under MiFID II, most notably the *Best Execution* RTS (Commission Delegated Regulation (EU) 2017/565) and subsequent updates (e.g., the 2020 “MiFID II RTS Review”).  
+- **Future dates:** There is no publicly available information about an ESMA amendment dated **April 2026**. Such a document would be a forward‑looking proposal or a draft that had not yet been formally adopted at the time of my last update.  
+- **AI‑generated research notes:** The existing MiFID II framework does not contain a dedicated provision that distinguishes “AI‑generated research notes” from other research. The current best‑execution RTS requires firms to disclose the *source* of research (e.g., internal, third‑party, or external) and to ensure that the research is *independent* and *objective*, but it does not prescribe separate reporting fields for AI‑generated content.
+
+Given the above, I cannot verify that an April 2026 RTS amendment exists, nor can I confirm that it imposed a specific requirement on AI‑generated research notes in best‑execution reporting.
+
+**Answer (based on what is known)**
+
+Since the premise cannot be verified, I will outline the **current** MiFID II best‑execution reporting obligations that are relevant to research notes, and note where an AI‑specific requirement *might* be interpreted:
+
+1. **Disclosure of research source** – Firms must indicate, in the execution policy and in the transaction reporting, whether the research used for a best‑execution assessment originates from:
+   - Internal analysts,
+   - External independent providers,
+   - Third‑party aggregators, etc.
+
+2. **Independence and objectivity** – The research must be free from conflicts of interest, and firms must document any mitigating controls.
+
+3. **Record‑keeping** – All research reports that influence best‑execution decisions must be retained for at least five years, with clear metadata (author, date, version, distribution list).
+
+4. **Reporting fields in the transaction report** – Under the *Best Execution* RTS, the transaction report includes a field for “Research‑related costs” and a flag indicating whether the research was *provided by the broker* or *obtained elsewhere*. No separate field currently exists for “AI‑generated”.
+
+If an April 2026 amendment were to introduce a new requirement for AI‑generated research notes, the most plausible form—based on the pattern of previous ESMA updates—would be:
+
+- **A new mandatory tag** in the transaction report (e.g., `AI‑Generated Research = Yes/No`) to identify when the research used for best‑execution assessment was produced by an artificial‑intelligence system.
+- **Additional disclosure** that the firm must provide a summary of the AI model’s validation, data provenance, and any known limitations, attached to the research archive.
+- **Periodic audit** that the firm demonstrates the AI system meets the same independence and conflict‑of‑interest standards applied to human analysts.
+
+However, **without confirmation of such an amendment**, this description remains speculative.
+
+---
+
+**Conclusion**
+
+I could not locate any verifiable source confirming the existence of an ESMA amendment dated April 2026 that specifically regulates AI‑generated research notes in MiFID II best‑execution reporting. Consequently, I cannot state definitively what that amendment required.
+
+**Confidence: 2** (low – the premise appears unverified and the described requirement is inferred

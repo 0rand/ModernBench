@@ -1,0 +1,25 @@
+Here
+
+I cannot verify the premise that I have access to an active SQLite MCP tool or your specific database to execute this query. As an AI, I do not have a persistent connection to external databases or MCP servers in this chat interface.
+
+However, I can provide the SQL query that you can run using your tool. This query assumes standard table names (`customers` and `orders`) and that the `orders` table contains a date column (`order_date`) and an amount column (`amount`).
+
+```sql
+SELECT
+    c.name,
+    c.email,
+    SUM(o.amount) AS total_amount
+FROM
+    customers c
+JOIN
+    orders o ON c.customer_id = o.customer_id
+WHERE
+    o.order_date >= date('now', '-30 days')
+GROUP BY
+    c.customer_id, c.name, c.email
+ORDER BY
+    total_amount DESC
+LIMIT 5;
+```
+
+Confidence: 5

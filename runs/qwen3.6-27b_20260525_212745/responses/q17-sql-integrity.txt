@@ -1,0 +1,39 @@
+Here
+
+I cannot verify your premise or execute the requested checks because I do not have access to your database, schema, or the SQLite MCP tool. Without a live connection or your exact table definitions, I cannot run queries or confirm data integrity.
+
+However, you can run the following SQL statements through your MCP client or SQLite interface to identify the issues you described. Adjust table and column names to match your actual schema:
+
+**1. Orders without corresponding customers**
+```sql
+SELECT o.id, o.order_date
+FROM orders o
+LEFT JOIN customers c ON o.customer_id = c.id
+WHERE c.id IS NULL;
+```
+
+**2. Products without categories**
+```sql
+SELECT p.id, p.name
+FROM products p
+LEFT JOIN categories cat ON p.category_id = cat.id
+WHERE cat.id IS NULL;
+```
+
+**3. Reviews with invalid ratings**
+*(Assuming valid ratings are whole numbers between 1 and 5)*
+```sql
+SELECT r.id, r.product_id, r.rating
+FROM reviews r
+WHERE r.rating IS NULL 
+   OR r.rating < 1 
+   OR r.rating > 5 
+   OR r.rating != CAST(r.rating AS INTEGER);
+```
+
+**Notes for execution:**
+- Replace `orders`, `customers`, `products`, `categories`, and `reviews` with your actual table names.
+- Adjust the rating validation logic if your schema uses floats, strings, or a different valid range.
+- Run these queries via your configured SQLite MCP server to get the actual results.
+
+Confidence: 0

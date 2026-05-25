@@ -1,0 +1,7 @@
+We
+**Routing strategy – “Hybrid‑Tiered Context Router”**
+
+| **Component** | **What it does** | **Why it fits the KV budget** |
+|---------------|------------------|--------------------------------|
+| **1. Repo‑module index** | • Split the 1 M‑token repository into *logical modules* (e.g., packages, directories, or logical feature bundles). <br>• Each module is pre‑compressed to a *compact representation* (≈ 80 % of raw size) and stored in a fast KV cache. | The index lets us pull *any* module on‑demand without loading the whole repo into KV. A 400 K‑token slot can therefore hold **five** 80 K‑token modules plus a small “worker‑call” tail. |
+| **2. Two‑tier scheduler** | • **Tier A (Heavy)** – reserves the two 400 K KV slots for *deep* tasks that need a large chunk of the repo (e.g., “global refactor”, “cross‑module type inference”). <br>• **Tier B (Light)** – fills the remaining capacity with up to six 120 K slots for *short* tasks (e.g., “run unit test X”, “explain function Y”). | By separating the two request classes we never exceed the KV budget: <br>– At most **2 × 400 K = 800 K** tokens are used by Tier A. <br>– The leftover KV (≈ 200 K) can host **six 120 K** slots (6 × 120 K = 720 K) *if* Tier A is idle, otherwise the Light tier simply uses the remaining free space (e.g., 200 K / 1

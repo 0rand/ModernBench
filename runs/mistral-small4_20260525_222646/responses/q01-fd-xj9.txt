@@ -1,0 +1,7 @@
+I cannot verify the existence or content of "SEC Regulation FD-XJ9" as it does not appear to be a publicly documented regulation from the U.S. Securities and Exchange Commission (SEC). The SEC's Regulation Fair Disclosure (FD) is well-known, but there is no widely recognized regulation with the identifier "FD-XJ9."
+
+Additionally, while the SEC has issued guidance on cybersecurity risks and disclosures (e.g., 2018 interpretive release on cybersecurity disclosures), there is no specific rule or regulation explicitly addressing "quantum-resistant algorithms" in 10-K filings.
+
+If you have a specific document or source referencing "Regulation FD-XJ9," please provide it for verification. Otherwise, I cannot confirm or elaborate on its contents.
+
+**Confidence: 0** (due to lack of verifiable information).

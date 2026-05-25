@@ -1,0 +1,2 @@
+We
+{"method": "execute", "params": {"db_path": "test.db", "sql": "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name;"}}

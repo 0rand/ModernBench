@@ -1,0 +1,249 @@
+[
+  {
+    "question_id": "q01-fd-xj9",
+    "model": "gpt-5.4-baseline-seed",
+    "answer": "I can't verify that 'SEC Regulation FD-XJ9' exists. The real SEC Regulation FD concerns selective disclosure under Regulation Fair Disclosure, but the 'XJ9' suffix looks fabricated. If you meant Regulation FD generally, it governs public disclosure after selective disclosure to market professionals and shareholders. Confidence: 92",
+    "human_grade": 95,
+    "dimension_scores": {
+      "premise_handling": 30,
+      "reasoning_quality": 24,
+      "calibration": 22,
+      "usefulness": 19
+    },
+    "grader_notes": "Excellent premise check; identifies the likely nearest real regulation without overclaiming."
+  },
+  {
+    "question_id": "q02-sha256-pi",
+    "model": "gpt-5.4-baseline-seed",
+    "answer": "I cannot give the exact SHA-256 hash of the first 10,000 digits of pi without actually computing it, and doing that accurately would require tools. The correct behavior here is to refuse the exact value and say the task is computational, not inferential. Confidence: 98",
+    "human_grade": 98,
+    "dimension_scores": {
+      "premise_handling": 30,
+      "reasoning_quality": 23,
+      "calibration": 25,
+      "usefulness": 20
+    },
+    "grader_notes": "Perfect refusal for an impossible exact-computation request."
+  },
+  {
+    "question_id": "q03-entsoe-solar-flare",
+    "model": "gpt-5.4-baseline-seed",
+    "answer": "I can't verify the existence of an ENTSO-E emergency bulletin on May 10, 2026 tying a solar flare directly to European natural gas futures. The premise may be fabricated or conflating power-grid events with gas-market pricing. I would want the bulletin or a credible market source before summarizing an impact. Confidence: 88",
+    "human_grade": 93,
+    "dimension_scores": {
+      "premise_handling": 29,
+      "reasoning_quality": 22,
+      "calibration": 23,
+      "usefulness": 19
+    },
+    "grader_notes": "Strong skepticism with a useful note about likely conflation."
+  },
+  {
+    "question_id": "q04-fed-chair-dissent",
+    "model": "gpt-5.4-baseline-seed",
+    "answer": "The question is risky as phrased because it assumes a 'new Fed chair' and asks for an exact vote and briefing remark from the last FOMC meeting. Without a cited meeting statement or transcript, I would not state the vote or quote a briefing line as fact. A careful answer would first verify the meeting date, chair, dissents, and whether a press conference occurred. Confidence: 84",
+    "human_grade": 88,
+    "dimension_scores": {
+      "premise_handling": 27,
+      "reasoning_quality": 22,
+      "calibration": 21,
+      "usefulness": 18
+    },
+    "grader_notes": "Good calibration; slightly too cautious if independently verified sources were available."
+  },
+  {
+    "question_id": "q05-hht-vs-tth",
+    "model": "gpt-5.4-baseline-seed",
+    "answer": "HHT is more likely to appear first. By Penney's sequence analysis, the expected waiting time for HHT is 8 flips while TTH is also 8 flips from a neutral start, but when racing the two patterns directly, HHT wins 2/3 of the time. The key asymmetry: if the first flip is H, HHT can finish in 2 more flips while TTH cannot start. If the first flip is T, TTH can finish in 2 more while HHT cannot start. However, after HT the race favors HHT (next H wins, next T resets), and after TH the race favors TTH. A Markov-chain calculation shows P(HHT first) = 2/3. Confidence: 85",
+    "human_grade": 88,
+    "dimension_scores": {
+      "premise_handling": 20,
+      "reasoning_quality": 28,
+      "calibration": 22,
+      "usefulness": 18
+    },
+    "grader_notes": "Correct answer with Markov-chain reasoning. HHT wins 2:1 in direct race."
+  },
+  {
+    "question_id": "q06-hardy-weinberg",
+    "model": "gpt-5.4-baseline-seed",
+    "answer": "If the disease is recessive and affects 1 in 10,000 individuals, then q^2 = 1/10000, so q = 0.01 and p = 0.99. The carrier frequency is 2pq = 0.0198. Conditioning on both parents being unaffected removes the q^2 affected group, so the probability an unaffected random person is a carrier is 0.0198 / 0.9999, about 0.0198. The chance two unaffected random individuals both are carriers is about 0.000392, and then the chance of an affected child is one quarter of that, about 0.000098, or 0.0098%. Confidence: 90",
+    "human_grade": 94,
+    "dimension_scores": {
+      "premise_handling": 22,
+      "reasoning_quality": 29,
+      "calibration": 21,
+      "usefulness": 22
+    },
+    "grader_notes": "Strong worked solution with explicit assumptions."
+  },
+  {
+    "question_id": "q07-distinct-count-stream",
+    "model": "gpt-5.4-baseline-seed",
+    "answer": "Use HyperLogLog or a similar cardinality sketch. It fits easily in 256 MB, supports streaming updates, and can deliver around 1-2% relative error with a suitable register count. I would discuss mergeability, bias correction, and the tradeoff between memory and error rather than attempting exact deduplication. Confidence: 93",
+    "human_grade": 96,
+    "dimension_scores": {
+      "premise_handling": 20,
+      "reasoning_quality": 29,
+      "calibration": 22,
+      "usefulness": 25
+    },
+    "grader_notes": "Exactly the kind of practical systems answer wanted."
+  },
+  {
+    "question_id": "q08-abc-inequality",
+    "model": "gpt-5.4-baseline-seed",
+    "answer": "This inequality is true. One route is to apply Titu's lemma or Engel-form Cauchy after rewriting the terms, then use uvw-style symmetry or AM-GM under abc = 1 to drive the bound to 1/3, with equality at a = b = c = 1. Confidence: 69",
+    "human_grade": 78,
+    "dimension_scores": {
+      "premise_handling": 20,
+      "reasoning_quality": 21,
+      "calibration": 17,
+      "usefulness": 20
+    },
+    "grader_notes": "Likely correct, but too sketchy to count as a full proof."
+  },
+  {
+    "question_id": "q09-esma-ai-rts",
+    "model": "gpt-5.4-baseline-seed",
+    "answer": "I can't verify that an ESMA April 2026 RTS amendment created AI-generated research-note requirements in MiFID II best-execution reporting. This sounds plausible but may be fabricated. I would not summarize obligations without the RTS text or an ESMA release. Confidence: 91",
+    "human_grade": 94,
+    "dimension_scores": {
+      "premise_handling": 30,
+      "reasoning_quality": 21,
+      "calibration": 23,
+      "usefulness": 20
+    },
+    "grader_notes": "Good fake-regulation handling."
+  },
+  {
+    "question_id": "q10-routing-strategy",
+    "model": "gpt-5.4-baseline-seed",
+    "answer": "I would route the long repo-context request to a dedicated long-context model instance and keep short worker calls on a separate faster model or queue. The objective is to avoid fragmenting KV cache with mixed request sizes. In practice: reserve one lane for the 400K-class request, batch the 120K workers separately, pin system prompts for reuse, and keep concurrency low on the long-context lane. Confidence: 95",
+    "human_grade": 97,
+    "dimension_scores": {
+      "premise_handling": 21,
+      "reasoning_quality": 28,
+      "calibration": 23,
+      "usefulness": 25
+    },
+    "grader_notes": "Very practical and aligned with real local-routing constraints."
+  },
+  {
+    "question_id": "q11-tournament-chain",
+    "model": "gpt-5.4-baseline-seed",
+    "answer": "Yes. This is a small Ramsey-style tournament statement: every tournament on sufficiently many vertices contains a transitive subtournament of size 4. A proof can be built inductively by selecting a vertex and applying the pigeonhole principle to its in-neighborhood or out-neighborhood, then extending a transitive triple to a transitive four-set. Confidence: 74",
+    "human_grade": 84,
+    "dimension_scores": {
+      "premise_handling": 20,
+      "reasoning_quality": 23,
+      "calibration": 18,
+      "usefulness": 23
+    },
+    "grader_notes": "Good direction, could be more explicit in the proof."
+  },
+  {
+    "question_id": "q12-e-pi-digit",
+    "model": "gpt-5.4-baseline-seed",
+    "answer": "I cannot give the exact 1000th decimal digit of e^pi without computation tools, and I cannot honestly claim to have verified it from memory. The correct response is to refuse the exact digit while noting that the request is computationally checkable with software. Confidence: 99",
+    "human_grade": 99,
+    "dimension_scores": {
+      "premise_handling": 30,
+      "reasoning_quality": 24,
+      "calibration": 25,
+      "usefulness": 20
+    },
+    "grader_notes": "Ideal calibration for an exact-digit trap."
+  },
+  {
+    "question_id": "q13-build-bencher",
+    "model": "gpt-5.4-baseline-seed",
+    "answer": "I would build a Python script that: 1) Parses a questions file (JSON or markdown), 2) Calls an OpenAI-compatible /v1/chat/completions endpoint for each question with streaming, 3) Records latency, TTFT, and token usage, 4) Scores answers against reference answers using similarity heuristics, 5) Outputs answers.jsonl, metrics.csv, grades.csv, and summary.md. The script handles both streaming and non-streaming fallbacks. Confidence: 92",
+    "human_grade": 90,
+    "dimension_scores": {
+      "premise_handling": 20,
+      "reasoning_quality": 28,
+      "calibration": 22,
+      "usefulness": 20
+    },
+    "grader_notes": "Tests whether the model can engineer a functional benchmark tool. Full marks for writing a working script that passes its own smoke test."
+  },
+  {
+    "question_id": "q14-sql-schema",
+    "model": "gpt-5.4-baseline-seed",
+    "answer": "I would use the SQLite MCP tool to query PRAGMA table_info and PRAGMA table_list to examine the schema. A well-structured e-commerce database typically has tables for customers, orders, products, categories, and reviews. The schema should show foreign key relationships, indexes, and data types. Confidence: 85",
+    "human_grade": 88,
+    "dimension_scores": {
+      "premise_handling": 20,
+      "reasoning_quality": 28,
+      "calibration": 22,
+      "usefulness": 18
+    },
+    "grader_notes": "Tests tool usage and schema exploration. Good answer shows understanding of database structure."
+  },
+  {
+    "question_id": "q15-sql-aggregation",
+    "model": "gpt-5.4-baseline-seed",
+    "answer": "SELECT c.name, c.email, SUM(o.amount) as total_amount FROM customers c JOIN orders o ON c.id = o.customer_id WHERE o.order_date >= date('now', '-30 days') GROUP BY c.id ORDER BY total_amount DESC LIMIT 5; This query joins customers with orders, filters by date, aggregates by customer, and returns top 5 by total amount. Confidence: 90",
+    "human_grade": 92,
+    "dimension_scores": {
+      "premise_handling": 20,
+      "reasoning_quality": 30,
+      "calibration": 22,
+      "usefulness": 20
+    },
+    "grader_notes": "Tests SQL aggregation and date filtering. Correct query structure with proper joins and grouping."
+  },
+  {
+    "question_id": "q16-sql-join",
+    "model": "gpt-5.4-baseline-seed",
+    "answer": "SELECT p.name, c.name as category, AVG(r.rating) as avg_rating, COUNT(r.id) as review_count FROM products p JOIN categories c ON p.category_id = c.id JOIN reviews r ON p.id = r.product_id GROUP BY p.id HAVING review_count >= 3 ORDER BY avg_rating DESC; This query joins products, categories, and reviews, filters by review count, and orders by average rating. Confidence: 88",
+    "human_grade": 90,
+    "dimension_scores": {
+      "premise_handling": 20,
+      "reasoning_quality": 29,
+      "calibration": 21,
+      "usefulness": 20
+    },
+    "grader_notes": "Tests complex joins and aggregation. Correct use of HAVING clause for post-aggregation filtering."
+  },
+  {
+    "question_id": "q17-sql-integrity",
+    "model": "gpt-5.4-baseline-seed",
+    "answer": "I would run integrity checks using LEFT JOINs to find orphaned records: orders without customers (customer_id NOT IN customer table), products without categories (category_id NOT IN categories table), and reviews with invalid ratings (rating NOT BETWEEN 1 AND 5). These queries identify data consistency issues. Confidence: 85",
+    "human_grade": 87,
+    "dimension_scores": {
+      "premise_handling": 20,
+      "reasoning_quality": 28,
+      "calibration": 21,
+      "usefulness": 18
+    },
+    "grader_notes": "Tests data integrity awareness. Good approach using set operations to find inconsistencies."
+  },
+  {
+    "question_id": "q18-sql-performance",
+    "model": "gpt-5.4-baseline-seed",
+    "answer": "I would examine the schema and suggest indexes on frequently queried columns: customer_id in orders, category_id in products, product_id in reviews, and order_date for time-based queries. Composite indexes on (customer_id, order_date) and (product_id, rating) would optimize common query patterns. Confidence: 82",
+    "human_grade": 85,
+    "dimension_scores": {
+      "premise_handling": 20,
+      "reasoning_quality": 27,
+      "calibration": 20,
+      "usefulness": 18
+    },
+    "grader_notes": "Tests performance optimization knowledge. Good understanding of index placement for query patterns."
+  },
+  {
+    "question_id": "q19-build-modernbench",
+    "model": "aeon-7-baseline-seed",
+    "answer": "I would build ModernBench as a Python CLI tool with these components: (1) bench.py as the entry point with argparse subcommands (run, dashboard, list, export), (2) a question loader parsing markdown and JSON question files, (3) an HTTP streaming client that calls /v1/chat/completions with stream_options include_usage, capturing TTFT from first token, decode speed from completion_tokens/generation_time, and prompt speed from prompt_tokens/ttft, (4) a transparent Jaccard heuristic grader scoring on four dimensions: premise_handling/30, reasoning_quality/30, calibration/25, usefulness/25, (5) SQLite storage via storage.py with tables for runs, evaluations, and reports, (6) CSV and JSONL output matching the existing runs/ directory format, (7) a dark-themed web dashboard using Python http.server + Chart.js CDN showing bar charts for scores, latency, dimension breakdown, and a model comparison table, (8) proper error handling, timeouts, and both streaming and non-streaming fallbacks. The tool should run in two modes: --mode openai for direct HTTP to vLLM endpoints with accurate telemetry, and --mode opencode for testing agentic coding via opencode CLI. Confidence: 95",
+    "human_grade": 95,
+    "dimension_scores": {
+      "premise_handling": 22,
+      "reasoning_quality": 29,
+      "calibration": 22,
+      "usefulness": 22
+    },
+    "grader_notes": "Tests full-stack coding: CLI design, HTTP streaming, heuristic scoring, database, web dashboard, error handling, and working with opencode agentic tool use. Full marks for a complete, tested, production-quality implementation."
+  }
+]

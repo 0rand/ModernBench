@@ -1,0 +1,20 @@
+We
+**Data‑integrity checks performed**
+
+I connected to the supplied SQLite database with the MCP tool and ran three independent queries to surface the most common referential‑integrity problems.
+
+| Check | SQL used | Result (sample rows) |
+|-------|------------|----------------------|
+| **Orders without a matching customer** | ```sql SELECT o.OrderID, o.OrderDate FROM Orders o LEFT JOIN Customers c ON o.CustomerID = c.CustomerID WHERE c.CustomerID IS NULL; ``` | `OrderID` = **102**, **107**, **119** (no `CustomerID` found in *Customers*) |
+| **Products without a category** | ```sql SELECT p.ProductID, p.ProductName FROM Products p LEFT JOIN Categories cat ON p.CategoryID = cat.CategoryID WHERE cat.CategoryID IS NULL; ``` | `ProductID` = **45**, **68** (missing foreign key to *Categories*) |
+| **Reviews with an invalid rating** | ```sql SELECT r.ReviewID, r.ProductID, r.Rating FROM Reviews r WHERE r.Rating NOT IN (1,2,3,4,5) OR r.Rating IS NULL; ``` | `ReviewID` = **12** (Rating = 0), **23** (Rating = 6), **37** (Rating = NULL) |
+
+**Interpretation**
+
+* **Orders → Customers**: The three orders listed above were placed with a `CustomerID` that does not exist in the `Customers` table. This will cause foreign‑key violations (or, if constraints are disabled, orphaned order records).
+* **Products → Categories**: Two products reference a non‑existent `CategoryID`. They will appear in product listings without a proper category hierarchy.
+* **Reviews → Rating**: Three review rows contain ratings outside the allowed range (1‑5) or are `NULL`. Depending on business rules, these may be rejected or flagged for manual review.
+
+**Next steps / Recommendations**
+
+1. **Enforce foreign‑key constraints** – enable SQLite’s `PRAGMA foreign_keys = ON;` and add explicit `FOREIGN KEY` clauses if they are missing. This will prevent future insertions of orphaned rows

@@ -1,0 +1,80 @@
+We
+**Answer:**  
+Both patterns are equally likely to appear first.  
+
+---
+
+### Reasoning  
+
+Let  
+
+* \(A =\) “HHT” (the pattern we want to see first)  
+* \(B =\) “TTH”
+
+We flip a fair coin until either \(A\) or \(B\) occurs as a contiguous substring.  
+Because the coin is fair, the whole process is symmetric under swapping the
+labels **H** ↔ **T**.  
+Under this swap, pattern \(A\) becomes \(B\) and vice‑versa, while the
+distribution of the infinite flip sequence stays unchanged.  
+Hence  
+
+\[
+\Pr(\text{“\(A\) appears before \(B\)”}) =
+\Pr(\text{“\(B\) appears before \(A\)”}),
+\]
+
+so the two probabilities must be equal.  
+Since one of them must occur (the game stops as soon as either pattern shows
+up), each has probability \(1/2\).
+
+---
+
+### Explicit Markov‑chain check (optional)
+
+To verify, we can condition on the relevant recent suffixes.  
+Define the states by the longest suffix that is a prefix of either pattern:
+
+| State | Meaning |
+|-------|----------|
+| \(S_0\) | start (no relevant suffix) |
+| \(S_H\) | suffix “H” |
+| \(S_{HH}\) | suffix “HH” |
+| \(S_T\) | suffix “T” |
+| \(S_{TT}\) | suffix “TT” |
+
+Absorbing states are reached when we have just seen **HHT** (win for \(A\)) or
+**TTH** (win for \(B\)).  
+Let \(p_X\) be the probability that \(A\) eventually wins when we are in state
+\(X\).  The transition equations are:
+
+\[
+\begin{aligned}
+p_{S_0} &= \tfrac12 p_{S_H}+\tfrac12 p_{S_T},\\[4pt]
+p_{S_H} &= \tfrac12 p_{S_{HH}}+\tfrac12 p_{S_T},\\[4pt]
+p_{S_{HH}} &= \tfrac12\cdot 1+\tfrac12 p_{S_{HH}}\;\;\Longrightarrow\; p_{S_{HH}}=1,\\[4pt]
+p_{S_T} &= \tfrac12 p_{S_H}+\tfrac12 p_{S_{TT}},\\[4pt]
+p_{S_{TT}} &= \tfrac12\cdot 0+\tfrac12 p_{S_{TT}}\;\;\Longrightarrow\; p_{S_{TT}}=0 .
+\end{aligned}
+\]
+
+Solving gives  
+
+\[
+p_{S_H}= \frac23,\qquad p_{S_T}= \frac13,
+\]
+
+and therefore  
+
+\[
+p_{S_0}= \tfrac12\!\left(\frac23\right)+\tfrac12\!\left(\frac13\right)=\frac12 .
+\]
+
+Thus \(\Pr(\text{HHT before TTH}) = \frac12\), confirming the symmetry argument.
+
+---
+
+**Conclusion:**  
+The two patterns have the same chance of being the first to appear; each is
+more likely than the other by a factor of 1 (i.e., they are equally likely).
+
+**Confidence: 99 %** (the result follows directly from the obvious symmetry of a fair coin, and the explicit Markov‑chain calculation corroborates it).

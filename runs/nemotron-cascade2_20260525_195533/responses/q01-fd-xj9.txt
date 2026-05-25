@@ -1,0 +1,25 @@
+We
+**Premise check**
+
+I could not locate any SEC rule or staff guidance formally titled **“Regulation FD‑XJ9.”**  
+The SEC’s primary fair‑disclosure rule is **Regulation FD (17 CFR 230.500–230.504)**, which governs when companies may disclose material nonpublic information. The SEC also issues interpretive releases, staff manuals, and item‑by‑item guidance (e.g., Item 1.01 of Form 8‑K, Item 1A of Form 10‑K, etc.), but none carry the “XJ9” label.
+
+Because the referenced regulation does not appear in the public SEC corpus, I cannot confirm that it contains any language about **quantum‑resistant algorithms** or their disclosure in **Form 10‑K** filings. It is possible that the “XJ9” tag is a typo, a mis‑numbering, or a fictional reference.
+
+**What the SEC does require (relevant to emerging technology such as quantum‑resistant cryptography)**  
+
+| Area | SEC requirement / guidance | How it could apply to quantum‑resistant algorithms |
+|------|----------------------------|------------------------------------------------------|
+| **Risk Factors (Item 1A of Form 10‑K)** | Companies must disclose *material* risks that could have a “significant effect” on their business, financial condition, or results of operations. The language is intentionally broad. | If a company’s security architecture depends on cryptographic primitives that could be broken by a future quantum computer, and that risk is *material*, the company should describe the risk, the timeline for migration, and any mitigation plans. |
+| **Management’s Discussion & Analysis (MD&A – Item 7)** | MD&A must discuss trends, uncertainties, and known material events. | A discussion of how advances in quantum computing could affect the company’s data‑security posture would be appropriate if the impact is material. |
+| **Item 1.01 (Form 8‑K) – Entry Into a Material Definitive Agreement** | Any material agreement that could affect the company’s security posture (e.g., a contract to adopt post‑quantum cryptography) may trigger a filing. | Adoption of a new post‑quantum algorithm that is material to the company’s operations would be reported via Form 8‑K. |
+| **SEC Staff Guidance on Cybersecurity (2020‑2022 releases)** | The staff encourages disclosure of *cybersecurity risk management* and *incident* information, even if no breach has occurred. | The staff notes that emerging threats—including those posed by quantum computers—should be considered when evaluating materiality. |
+
+In short, **the SEC does not have a dedicated clause that says “companies must disclose the use of quantum‑resistant algorithms in their 10‑K.”** Instead, any such disclosure would fall under the *general* material‑risk and cybersecurity disclosure requirements described above.
+
+**Bottom line**
+
+- No verifiable SEC rule called “Regulation FD‑XJ9” exists, so the premise that this regulation specifically addresses quantum‑resistant algorithm disclosure is not supported.
+- Companies that deem quantum‑resistant cryptography a material risk or a material change to their business model should disclose it in the standard risk‑factor sections of the 10‑K (or via an 8‑K if a definitive agreement is entered into). The disclosure is evaluated under the same materiality standards applied to any emerging technology risk.
+
+**Confidence:** 3 / 5 (moderate). I am confident that Regulation FD‑XJ9 does not exist and that the SEC’s existing framework covers such disclosures, but I cannot point to a specific paragraph or rule that mentions “quantum‑resistant algorithms.”

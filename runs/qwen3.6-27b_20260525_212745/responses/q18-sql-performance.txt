@@ -1,0 +1,34 @@
+Here
+
+I cannot access or run an "SQLite MCP tool," nor do I have visibility into your database schema or existing indexes. I cannot verify your premise or examine your actual database without you providing the `CREATE TABLE` statements, existing indexes, and examples of your most frequent or slow queries.
+
+However, I can outline exactly how I would analyze your schema and suggest indexes once you provide that information, along with a concrete example to illustrate the reasoning process:
+
+**General Index Analysis Framework for SQLite:**
+1. **Filter Columns (`WHERE` clauses):** Columns used in equality or range conditions are primary candidates. SQLite uses B-tree indexes for these, turning O(N) table scans into O(log N) lookups.
+2. **Join Columns:** Foreign keys or columns used in `JOIN ... ON` conditions should be indexed. Without them, SQLite falls back to nested loop scans, which are extremely slow on large tables.
+3. **Sort/Group Columns (`ORDER BY` / `GROUP BY`):** If queries frequently sort or group by specific columns, an index can eliminate expensive in-memory sorting or temporary table creation.
+4. **Composite Indexes:** When queries filter on multiple columns, a multi-column index ordered by selectivity (most restrictive first) can speed up lookups. SQLite can use a composite index for prefix matches (e.g., an index on `(A, B)` helps `WHERE A = ?` and `WHERE A = ? AND B = ?`, but not `WHERE B = ?`).
+5. **Covering Indexes:** If a query only needs a few columns, an index that includes all of them can avoid table lookups entirely (`INDEXED BY` optimization).
+6. **Write Penalty Awareness:** Every index slows down `INSERT`, `UPDATE`, and `DELETE`. Only index columns that provide measurable read performance gains for your actual workload.
+
+**Example Scenario (Hypothetical Schema):**
+```sql
+CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT, status TEXT, created_at TIMESTAMP);
+CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, total REAL, status TEXT, created_at TIMESTAMP);
+CREATE TABLE order_items (id INTEGER PRIMARY KEY, order_id INTEGER, product_id INTEGER, quantity INTEGER, price REAL);
+```
+
+**Suggested Indexes & Reasoning:**
+- `CREATE INDEX idx_orders_user_id ON orders(user_id);`
+  *Reasoning:* `user_id` is a foreign key used in JOINs between `users` and `orders`. Without an index, SQLite performs a full table scan on `orders` for every user lookup.
+- `CREATE INDEX idx_orders_status_created ON orders(status, created_at);`
+  *Reasoning:* Common query: `SELECT * FROM orders WHERE status = 'pending' ORDER BY created_at DESC;`. The composite index satisfies both the filter and sort, avoiding a temporary table for sorting.
+- `CREATE INDEX idx_order_items_order_id ON order_items(order_id);`
+  *Reasoning:* `order_id` is heavily used in JOINs and subqueries to fetch line items for a specific order. Indexing it turns O(N) scans into O(log N) lookups.
+- `CREATE UNIQUE INDEX idx_users_email ON users(email);`
+  *Reasoning:* Email lookups (`WHERE email = ?`) are common for authentication. A unique index speeds up reads while also enforcing data integrity at the database level.
+
+If you paste your actual schema and typical query patterns, I’ll give you precise, tailored index recommendations with exact `CREATE INDEX` statements and performance trade-off analysis.
+
+Confidence: 90

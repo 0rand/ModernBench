@@ -1,0 +1,62 @@
+[
+  {
+    "id": "palindrome",
+    "prompt": "Write a Python function that checks whether a given string is a palindrome. Include test cases.",
+    "directory": "/tmp/modernbench/palindrome",
+    "criteria": [
+      "Correctness: Does it correctly identify palindromes?",
+      "Edge cases: Does it handle empty strings, single chars, and mixed case?",
+      "Code quality: Is the code clean and well-structured?"
+    ]
+  },
+  {
+    "id": "flask-crud",
+    "prompt": "Create a simple REST API using Flask with CRUD endpoints for a 'books' resource. Include GET, POST, PUT, DELETE operations. Each book should have id, title, author, and year fields.",
+    "directory": "/tmp/modernbench/flask_crud",
+    "criteria": [
+      "Functionality: Do all CRUD operations work?",
+      "Code structure: Is the API well-organized?",
+      "Best practices: Are proper HTTP methods and status codes used?"
+    ]
+  },
+  {
+    "id": "bash-dedup",
+    "prompt": "Write a bash script that finds and lists duplicate files in a given directory based on their MD5 checksum. The script should accept a directory path as an argument.",
+    "directory": "/tmp/modernbench/bash_dedup",
+    "criteria": [
+      "Correctness: Does it correctly find duplicates?",
+      "Robustness: Does it handle spaces in filenames?",
+      "Usability: Is the output clear and useful?"
+    ]
+  },
+  {
+    "id": "async-http",
+    "prompt": "Write a Python script using asyncio and aiohttp that fetches the contents of 5 URLs concurrently and reports the status code and content length for each.",
+    "directory": "/tmp/modernbench/async_http",
+    "criteria": [
+      "Correctness: Does it fetch all URLs?",
+      "Concurrency: Does it use proper async patterns?",
+      "Error handling: Does it handle failed requests gracefully?"
+    ]
+  },
+  {
+    "id": "csv-analyzer",
+    "prompt": "Write a Python script that reads a CSV file, computes basic statistics (mean, median, min, max) for each numeric column, and outputs a summary report. The script should accept the CSV filename as a command-line argument.",
+    "directory": "/tmp/modernbench/csv_analyzer",
+    "criteria": [
+      "Functionality: Does it compute all required statistics?",
+      "Robustness: Does it handle non-numeric data?",
+      "CLI design: Is the command-line interface well-designed?"
+    ]
+  },
+  {
+    "id": "git-log-summary",
+    "prompt": "Write a shell script that analyzes a git repository and outputs: total commits, number of unique authors, commits per author, and most frequently modified files. The script should accept a repository path as argument.",
+    "directory": "/tmp/modernbench/git_log_summary",
+    "criteria": [
+      "Correctness: Does it extract all requested information?",
+      "Performance: Is it efficient for large repos?",
+      "Portability: Does it work with basic git commands?"
+    ]
+  }
+]

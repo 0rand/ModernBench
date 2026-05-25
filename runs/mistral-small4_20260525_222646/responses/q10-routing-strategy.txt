@@ -1,0 +1,78 @@
+Let me first verify the premise:
+
+- You have a model with **1M-token context window**.
+- Your **KV cache budget** allows:
+  - Two concurrent requests of up to **400K tokens each**, or
+  - Six concurrent requests of up to **120K tokens each**.
+
+This implies your system can support **up to 800K tokens total in active KV cache** (since 2 × 400K = 800K), and likely uses a fixed-size KV buffer that’s shared across all active sessions.
+
+Now, for your use case: an **agentic coding workflow** involving:
+- A **long repository context** (e.g., codebase files, docs, logs — let's assume this is ~600K–800K tokens),
+- Plus **short worker calls** (e.g., tool invocations, function execution, small prompts — ~10K–50K tokens each).
+
+---
+
+### ✅ Premise Verified: Yes — the constraints are consistent and computable.
+
+---
+
+### 🔧 Routing Strategy
+
+Given the KV budget constraint, here's a proposed routing strategy:
+
+#### 1. **Separate Repository Context from Worker Calls**
+   - Treat the **repository context as a persistent session**.
+   - Keep it **loaded in memory** (or in a low-latency cache) but **not counted against the KV budget** if it's not actively being processed in a generation step.
+   - Only count **active prompt + generation tokens** toward the KV limit.
+
+> ⚠️ Note: This assumes your system supports **context reuse** without re-encoding every time — e.g., via KV caching, memory mapping, or retrieval-augmented methods.
+
+#### 2. **Use Retrieval-Augmented Generation (RAG)**
+   - Instead of loading the entire repo into context, use **embedding-based retrieval** to pull only relevant snippets (e.g., 5–10K tokens) into the prompt when needed.
+   - This reduces per-request context size dramatically.
+
+#### 3. **Route Worker Calls Through a Dedicated Queue**
+   - Short worker calls (e.g., `git diff`, `run test`, `lint`) should be:
+     - Processed **sequentially** or in **small batches**.
+     - Each call uses **~10K–50K tokens** of context.
+   - Since you can support **six 120K-token requests**, you can run **dozens of small worker calls concurrently** as long as their *combined KV usage* stays under 800K.
+
+#### 4. **Dynamic Context Slicing for Large Queries**
+   - For queries involving the full repo:
+     - Use **sliding window attention**, **chunked processing**, or **multi-turn summarization** to avoid exceeding 400K per request.
+     - Example:
+       - Turn 1: Summarize `src/` directory → 50K tokens
+       - Turn 2: Analyze specific file → 30K tokens
+       - Combine results externally
+
+#### 5. **Prioritize Requests by KV Cost**
+   - Assign priority based on expected token usage:
+     - High-priority: Small worker calls (low KV cost)
+     - Low-priority: Large repo analysis (high KV cost, scheduled during idle periods)
+
+---
+
+### ✅ Justification
+
+| Requirement | Strategy | Why It Works |
+|-----------|--------|--------------|
+| Long repo context | RAG + retrieval | Avoids loading full repo; keeps per-request context small |
+| Short worker calls | Queue + batching | Fits within 120K limit; supports 6+ concurrent workers |
+| KV budget (800K) | Shared across active generations | Prevents over-allocation |
+| Agentic workflow | Multi-turn, stateful | Maintains repo awareness without constant re-loading |
+
+---
+
+### 📌 Final Recommendation
+
+> **Use a hybrid system:**
+> - Keep the **repository indexed and retrievable** (not fully loaded).
+> - Route **small tool/worker calls** through a **dedicated high-throughput queue** (supports 6+ concurrent 120K-token calls).
+> - For **large repo queries**, use **chunked, multi-turn processing** or **summarization pipelines** to stay under 400K per request.
+> - Never exceed **two large concurrent requests** unless they’re under 400K each.
+
+---
+
+**Confidence: 95%**
+*(Assumes your system supports context reuse and retrieval; exact numbers depend on implementation, but the routing logic is sound under the given constraints.)*

@@ -1,0 +1,1078 @@
+I'll write the benchmark script to `/tmp/bencher.py` as a standalone tool. It needs to handle JSON/markdown questions, streaming/non-streaming, latency, token usage, scoring, and CSV output.
+
+--- STDERR ---
+INFO  2026-05-25T20:53:57 +176ms service=default version=1.15.10 args=["run","Build a Python benchmark script that tests an OpenAI-compatible chat endpoint. It should: accept a questions file (JSON or markdown), call the endpoint for each question, record latency and token usage, score answers against reference answers, and output results as CSV and a summary. The script should work with streaming responses and handle non-streaming fallbacks gracefully. Write the script to /tmp/bencher.py and run it against a test question to verify it works.","--print-logs","--log-level","INFO","--model","DragonCave/qwen3.6-27b"] process_role=worker run_id=198b2273-fbc0-4a8b-a615-087b61a7482a opencode
+INFO  2026-05-25T20:53:57 +22ms service=file init
+INFO  2026-05-25T20:53:57 +35ms service=db path=/home/xraan/.local/share/opencode/opencode.db opening database
+INFO  2026-05-25T20:53:57 +19ms service=db count=20 mode=bundled applying migrations
+INFO  2026-05-25T20:53:57 +83ms service=default directory=/tmp/modernbench creating instance
+INFO  2026-05-25T20:53:57 +1ms service=project directory=/tmp/modernbench fromDirectory
+INFO  2026-05-25T20:53:57 +8ms service=default directory=/tmp/modernbench bootstrapping
+INFO  2026-05-25T20:53:57 +7ms service=config path=/home/xraan/.config/opencode/config.json loading
+INFO  2026-05-25T20:53:57 +1ms service=config path=/home/xraan/.config/opencode/opencode.json loading
+INFO  2026-05-25T20:53:57 +3ms service=config path=/home/xraan/.config/opencode/opencode.jsonc loading
+INFO  2026-05-25T20:53:57 +6ms service=config path=/home/xraan/.opencode/opencode.json loading
+INFO  2026-05-25T20:53:57 +0ms service=config path=/home/xraan/.opencode/opencode.jsonc loading
+INFO  2026-05-25T20:53:57 +5ms service=plugin name=EG loading internal plugin
+INFO  2026-05-25T20:53:57 +0ms service=plugin name=kG loading internal plugin
+INFO  2026-05-25T20:53:57 +0ms service=plugin name=hH loading internal plugin
+INFO  2026-05-25T20:53:57 +0ms service=plugin name=Y7 loading internal plugin
+INFO  2026-05-25T20:53:57 +0ms service=plugin name=lH loading internal plugin
+INFO  2026-05-25T20:53:57 +0ms service=plugin name=cH loading internal plugin
+INFO  2026-05-25T20:53:57 +0ms service=plugin name=dH loading internal plugin
+INFO  2026-05-25T20:53:57 +0ms service=plugin name=aH loading internal plugin
+INFO  2026-05-25T20:53:57 +0ms service=plugin name=XM loading internal plugin
+INFO  2026-05-25T20:53:57 +1ms service=bus type=* subscribing
+INFO  2026-05-25T20:53:57 +1ms service=lsp all LSPs are disabled
+INFO  2026-05-25T20:53:57 +0ms service=bus type=session.updated subscribing
+INFO  2026-05-25T20:53:57 +0ms service=bus type=message.updated subscribing
+INFO  2026-05-25T20:53:57 +0ms service=bus type=message.part.updated subscribing
+INFO  2026-05-25T20:53:57 +0ms service=bus type=session.diff subscribing
+INFO  2026-05-25T20:53:57 +0ms service=bus type=session.deleted subscribing
+INFO  2026-05-25T20:53:57 +0ms service=format all formatters are disabled
+INFO  2026-05-25T20:53:57 +0ms service=format init
+INFO  2026-05-25T20:53:57 +1ms service=file.watcher directory=/tmp/modernbench init
+INFO  2026-05-25T20:53:57 +1ms service=file.watcher directory=/tmp/modernbench platform=linux backend=inotify watcher backend
+INFO  2026-05-25T20:53:57 +1ms service=bus type=command.executed subscribing
+INFO  2026-05-25T20:53:57 +27ms service=default directory=/home/xraan/projects/ModernBench creating instance
+INFO  2026-05-25T20:53:57 +0ms service=project directory=/home/xraan/projects/ModernBench fromDirectory
+INFO  2026-05-25T20:53:57 +26ms service=default directory=/home/xraan/projects/ModernBench bootstrapping
+INFO  2026-05-25T20:53:57 +3ms service=config path=/home/xraan/.opencode/opencode.json loading
+INFO  2026-05-25T20:53:57 +0ms service=config path=/home/xraan/.opencode/opencode.jsonc loading
+INFO  2026-05-25T20:53:57 +3ms service=plugin name=EG loading internal plugin
+INFO  2026-05-25T20:53:57 +0ms service=plugin name=kG loading internal plugin
+INFO  2026-05-25T20:53:57 +0ms service=plugin name=hH loading internal plugin
+INFO  2026-05-25T20:53:57 +0ms service=plugin name=Y7 loading internal plugin
+INFO  2026-05-25T20:53:57 +0ms service=plugin name=lH loading internal plugin
+INFO  2026-05-25T20:53:57 +0ms service=plugin name=cH loading internal plugin
+INFO  2026-05-25T20:53:57 +0ms service=plugin name=dH loading internal plugin
+INFO  2026-05-25T20:53:57 +0ms service=plugin name=aH loading internal plugin
+INFO  2026-05-25T20:53:57 +0ms service=plugin name=XM loading internal plugin
+INFO  2026-05-25T20:53:57 +0ms service=bus type=* subscribing
+INFO  2026-05-25T20:53:57 +0ms service=lsp all LSPs are disabled
+INFO  2026-05-25T20:53:57 +0ms service=bus type=session.updated subscribing
+INFO  2026-05-25T20:53:57 +0ms service=bus type=message.updated subscribing
+INFO  2026-05-25T20:53:57 +0ms service=bus type=message.part.updated subscribing
+INFO  2026-05-25T20:53:57 +0ms service=bus type=session.diff subscribing
+INFO  2026-05-25T20:53:57 +1ms service=bus type=session.deleted subscribing
+INFO  2026-05-25T20:53:57 +0ms service=format all formatters are disabled
+INFO  2026-05-25T20:53:57 +0ms service=format init
+INFO  2026-05-25T20:53:57 +0ms service=file.watcher directory=/home/xraan/projects/ModernBench init
+INFO  2026-05-25T20:53:57 +0ms service=file.watcher directory=/home/xraan/projects/ModernBench platform=linux backend=inotify watcher backend
+INFO  2026-05-25T20:53:57 +1ms service=bus type=command.executed subscribing
+INFO  2026-05-25T20:53:57 +15ms service=session id=ses_19f158dadffezbB9pEs9hxusks slug=hidden-moon version=1.15.10 projectID=global directory=/home/xraan/projects/ModernBench path= title=New session - 2026-05-25T20:53:57.970Z permission=[{"permission":"question","pattern":"*","action":"deny"},{"permission":"plan_enter","pattern":"*","action":"deny"},{"permission":"plan_exit","pattern":"*","action":"deny"}] cost=0 tokens={"input":0,"output":0,"reasoning":0,"cache":{"read":0,"write":0}} time={"created":1779742437970,"updated":1779742437970} created
+INFO  2026-05-25T20:53:57 +2ms service=bus type=session.created publishing
+INFO  2026-05-25T20:53:57 +0ms service=bus type=session.updated publishing
+INFO  2026-05-25T20:53:57 +6ms service=bus type=* subscribing
+INFO  2026-05-25T20:53:57 +0ms service=server event connected
+INFO  2026-05-25T20:53:58 +26ms service=bus type=session.next.agent.switched publishing
+INFO  2026-05-25T20:53:58 +2ms service=bus type=session.next.model.switched publishing
+INFO  2026-05-25T20:53:58 +2ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:53:58 +2ms service=provider status=started state
+INFO  2026-05-25T20:53:58 +1ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:53:58 +3ms service=bus type=session.updated publishing
+INFO  2026-05-25T20:53:58 +50ms service=provider init
+INFO  2026-05-25T20:53:58 +3ms service=bus type=session.status publishing
+INFO  2026-05-25T20:53:58 +1ms service=session.prompt session.id=ses_19f158dadffezbB9pEs9hxusks step=0 loop
+INFO  2026-05-25T20:53:58 +2ms service=vcs branch=master initialized
+INFO  2026-05-25T20:53:58 +1ms service=bus type=file.watcher.updated subscribing
+INFO  2026-05-25T20:53:58 +21ms service=provider providerID=huggingface found
+INFO  2026-05-25T20:53:58 +0ms service=provider providerID=opencode found
+INFO  2026-05-25T20:53:58 +1ms service=provider providerID=openrouter found
+INFO  2026-05-25T20:53:58 +0ms service=provider providerID=DragonForce found
+INFO  2026-05-25T20:53:58 +0ms service=provider providerID=DragonCave found
+INFO  2026-05-25T20:53:58 +0ms service=provider status=completed duration=83 state
+INFO  2026-05-25T20:53:58 +1ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:53:58 +3ms service=llm providerID=DragonCave modelID=qwen3.6-27b session.id=ses_19f158dadffezbB9pEs9hxusks small=true agent=title mode=primary stream
+INFO  2026-05-25T20:53:58 +0ms service=provider status=started providerID=DragonCave getSDK
+INFO  2026-05-25T20:53:58 +0ms service=provider providerID=DragonCave pkg=@ai-sdk/openai-compatible using bundled provider
+[0m
+> build · qwen3.6-27b
+[0m
+INFO  2026-05-25T20:53:58 +2ms service=provider status=completed duration=2 providerID=DragonCave getSDK
+INFO  2026-05-25T20:53:58 +1ms service=default llm.runtime=ai-sdk llm.provider=DragonCave llm.model=qwen3.6-27b llm runtime selected
+INFO  2026-05-25T20:53:58 +58ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T20:53:58 +2ms service=session.tools status=started resolveTools
+INFO  2026-05-25T20:53:58 +2ms service=shell-tool shell=/bin/bash shell tool using shell
+INFO  2026-05-25T20:53:58 +1ms service=tool.registry status=started invalid
+INFO  2026-05-25T20:53:58 +0ms service=tool.registry status=completed duration=0 invalid
+INFO  2026-05-25T20:53:58 +0ms service=tool.registry status=started question
+INFO  2026-05-25T20:53:58 +0ms service=tool.registry status=completed duration=0 question
+INFO  2026-05-25T20:53:58 +0ms service=tool.registry status=started bash
+INFO  2026-05-25T20:53:58 +0ms service=tool.registry status=completed duration=0 bash
+INFO  2026-05-25T20:53:58 +0ms service=tool.registry status=started read
+INFO  2026-05-25T20:53:58 +0ms service=tool.registry status=completed duration=0 read
+INFO  2026-05-25T20:53:58 +0ms service=tool.registry status=started glob
+INFO  2026-05-25T20:53:58 +0ms service=tool.registry status=completed duration=0 glob
+INFO  2026-05-25T20:53:58 +0ms service=tool.registry status=started grep
+INFO  2026-05-25T20:53:58 +0ms service=tool.registry status=completed duration=0 grep
+INFO  2026-05-25T20:53:58 +0ms service=tool.registry status=started edit
+INFO  2026-05-25T20:53:58 +0ms service=tool.registry status=completed duration=0 edit
+INFO  2026-05-25T20:53:58 +0ms service=tool.registry status=started write
+INFO  2026-05-25T20:53:58 +0ms service=tool.registry status=completed duration=0 write
+INFO  2026-05-25T20:53:58 +0ms service=tool.registry status=started task
+INFO  2026-05-25T20:53:58 +1ms service=tool.registry status=completed duration=1 task
+INFO  2026-05-25T20:53:58 +0ms service=tool.registry status=started webfetch
+INFO  2026-05-25T20:53:58 +0ms service=tool.registry status=completed duration=0 webfetch
+INFO  2026-05-25T20:53:58 +0ms service=tool.registry status=started todowrite
+INFO  2026-05-25T20:53:58 +0ms service=tool.registry status=completed duration=0 todowrite
+INFO  2026-05-25T20:53:58 +0ms service=tool.registry status=started skill
+INFO  2026-05-25T20:53:58 +0ms service=skill count=1 init
+INFO  2026-05-25T20:53:58 +0ms service=tool.registry status=completed duration=0 skill
+INFO  2026-05-25T20:53:58 +2ms service=mcp key=filesystem type=local found
+INFO  2026-05-25T20:53:58 +4ms service=mcp key=gh_grep type=remote found
+INFO  2026-05-25T20:53:58 +0ms service=mcp key=fetch type=local found
+INFO  2026-05-25T20:53:58 +1ms service=mcp key=searxng type=local found
+INFO  2026-05-25T20:53:58 +1ms service=mcp key=sqlite type=local found
+INFO  2026-05-25T20:53:58 +287ms service=mcp key=searxng toolCount=2 create() successfully created client
+INFO  2026-05-25T20:53:58 +180ms service=mcp key=gh_grep transport=StreamableHTTP connected
+INFO  2026-05-25T20:53:58 +10ms service=mcp key=fetch toolCount=1 create() successfully created client
+INFO  2026-05-25T20:53:58 +128ms service=mcp key=filesystem mcp stderr: Secure MCP Filesystem Server running on stdio
+
+INFO  2026-05-25T20:53:58 +5ms service=mcp key=filesystem mcp stderr: Client does not support MCP Roots, using allowed directories set from server args: [ '/home/xraan/SourceGym/src' ]
+
+INFO  2026-05-25T20:53:58 +24ms service=mcp key=filesystem toolCount=14 create() successfully created client
+INFO  2026-05-25T20:53:58 +41ms service=mcp key=sqlite toolCount=8 create() successfully created client
+INFO  2026-05-25T20:53:58 +13ms service=mcp key=gh_grep toolCount=1 create() successfully created client
+INFO  2026-05-25T20:53:58 +1ms service=session.tools status=completed duration=701 resolveTools
+INFO  2026-05-25T20:53:58 +9ms service=bus type=session.updated publishing
+INFO  2026-05-25T20:53:58 +11ms service=bus type=session.diff publishing
+INFO  2026-05-25T20:53:58 +2ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:53:58 +0ms service=session.processor session.id=ses_19f158dadffezbB9pEs9hxusks messageID=msg_e60ea72ce0010Q1QfiONh7ZEqU process
+INFO  2026-05-25T20:53:58 +1ms service=bus type=session.status publishing
+INFO  2026-05-25T20:53:58 +1ms service=llm providerID=DragonCave modelID=qwen3.6-27b session.id=ses_19f158dadffezbB9pEs9hxusks small=false agent=build mode=primary stream
+INFO  2026-05-25T20:53:58 +2ms service=default llm.runtime=ai-sdk llm.provider=DragonCave llm.model=qwen3.6-27b llm runtime selected
+INFO  2026-05-25T20:54:08 +9250ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:08 +2ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:08 +0ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:08 +105ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:08 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:08 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:08 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:08 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:08 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:08 +116ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:09 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:09 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:09 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:09 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:09 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:09 +120ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:09 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:09 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:09 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:10 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:10 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:10 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:10 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:10 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:10 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:10 +116ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:10 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:11 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:11 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:11 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:11 +116ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:11 +112ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:11 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:11 +117ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:11 +120ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:11 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:12 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:12 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:12 +118ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:12 +4ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:12 +0ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:12 +224ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:14 +2066ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:14 +20ms service=permission permission=bash pattern=python3 --version action={"permission":"bash","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:54:14 +0ms service=permission permission=bash pattern=pip3 list action={"permission":"bash","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:54:14 +0ms service=permission permission=bash pattern=grep -i -E "openai|requests" action={"permission":"bash","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:54:14 +0ms service=permission permission=bash pattern=true action={"permission":"bash","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:54:14 +2ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:14 +11ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:14 +188ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:15 +251ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:15 +5ms service=bus type=message.part.updated publishing
+[0m$ [0mpython3 --version && pip3 list 2>/dev/null | grep -i -E "openai|requests" || true
+Python 3.12.3
+requests                2.31.0
+[0m
+INFO  2026-05-25T20:54:15 +884ms service=permission permission=bash pattern=ls /home/xraan/projects/ModernBench/ action={"permission":"bash","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:54:15 +1ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:15 +2ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:15 +4ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:15 +3ms service=bus type=message.part.updated publishing
+[0m$ [0mls /home/xraan/projects/ModernBench/
+bench.py
+bench_results.db
+bench_results.db-shm
+bench_results.db-wal
+dashboard.py
+evaluator.py
+http_client.py
+opencode_client.py
+__pycache__
+questions.json
+questions.md
+README.md
+references.json
+reporter.py
+requirements.txt
+run_mistral_full.sh
+runner.py
+run_qwen_full.sh
+runs
+scoring.py
+storage.py
+[0m
+INFO  2026-05-25T20:54:16 +103ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:16 +10ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T20:54:16 +2ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:16 +1ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:54:16 +7ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:54:16 +1ms service=bus type=session.status publishing
+INFO  2026-05-25T20:54:16 +0ms service=session.prompt session.id=ses_19f158dadffezbB9pEs9hxusks step=1 loop
+INFO  2026-05-25T20:54:16 +2ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:54:16 +14ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T20:54:16 +0ms service=session.tools status=started resolveTools
+INFO  2026-05-25T20:54:16 +0ms service=tool.registry status=started invalid
+INFO  2026-05-25T20:54:16 +0ms service=tool.registry status=completed duration=0 invalid
+INFO  2026-05-25T20:54:16 +0ms service=tool.registry status=started question
+INFO  2026-05-25T20:54:16 +0ms service=tool.registry status=completed duration=0 question
+INFO  2026-05-25T20:54:16 +0ms service=tool.registry status=started bash
+INFO  2026-05-25T20:54:16 +0ms service=tool.registry status=completed duration=0 bash
+INFO  2026-05-25T20:54:16 +0ms service=tool.registry status=started read
+INFO  2026-05-25T20:54:16 +0ms service=tool.registry status=completed duration=0 read
+INFO  2026-05-25T20:54:16 +0ms service=tool.registry status=started glob
+INFO  2026-05-25T20:54:16 +0ms service=tool.registry status=completed duration=0 glob
+INFO  2026-05-25T20:54:16 +0ms service=tool.registry status=started grep
+INFO  2026-05-25T20:54:16 +0ms service=tool.registry status=completed duration=0 grep
+INFO  2026-05-25T20:54:16 +0ms service=tool.registry status=started edit
+INFO  2026-05-25T20:54:16 +1ms service=tool.registry status=completed duration=1 edit
+INFO  2026-05-25T20:54:16 +0ms service=tool.registry status=started write
+INFO  2026-05-25T20:54:16 +0ms service=tool.registry status=completed duration=0 write
+INFO  2026-05-25T20:54:16 +0ms service=tool.registry status=started task
+INFO  2026-05-25T20:54:16 +0ms service=tool.registry status=completed duration=0 task
+INFO  2026-05-25T20:54:16 +0ms service=tool.registry status=started webfetch
+INFO  2026-05-25T20:54:16 +0ms service=tool.registry status=completed duration=0 webfetch
+INFO  2026-05-25T20:54:16 +0ms service=tool.registry status=started todowrite
+INFO  2026-05-25T20:54:16 +0ms service=tool.registry status=completed duration=0 todowrite
+INFO  2026-05-25T20:54:16 +0ms service=tool.registry status=started skill
+INFO  2026-05-25T20:54:16 +0ms service=tool.registry status=completed duration=0 skill
+INFO  2026-05-25T20:54:16 +0ms service=session.tools status=completed duration=1 resolveTools
+INFO  2026-05-25T20:54:16 +3ms service=session.processor session.id=ses_19f158dadffezbB9pEs9hxusks messageID=msg_e60eab8ff001Me1i3YsGZXgYBE process
+INFO  2026-05-25T20:54:16 +0ms service=bus type=session.status publishing
+INFO  2026-05-25T20:54:16 +1ms service=llm providerID=DragonCave modelID=qwen3.6-27b session.id=ses_19f158dadffezbB9pEs9hxusks small=false agent=build mode=primary stream
+INFO  2026-05-25T20:54:16 +1ms service=default llm.runtime=ai-sdk llm.provider=DragonCave llm.model=qwen3.6-27b llm runtime selected
+INFO  2026-05-25T20:54:16 +16ms service=bus type=session.updated publishing
+INFO  2026-05-25T20:54:16 +1ms service=bus type=session.diff publishing
+INFO  2026-05-25T20:54:16 +4ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:54:18 +2847ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:18 +1ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:18 +0ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:19 +106ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:19 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:19 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:19 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:19 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:19 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:19 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:19 +116ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:19 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:20 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:20 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:20 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:20 +117ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:20 +120ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:20 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:20 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:20 +116ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:20 +2ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:20 +0ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:21 +340ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:23 +2530ms service=permission permission=filesystem_read_multiple_files pattern=* action={"permission":"*","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:54:23 +6ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:23 +9ms service=bus type=message.part.updated publishing
+[0m⚙ [0mfilesystem_read_multiple_files {"paths":["/home/xraan/projects/ModernBench/questions.json","/home/xraan/projects/ModernBench/references.json","/home/xraan/projects/ModernBench/runner.py","/home/xraan/projects/ModernBench/scoring.py","/home/xraan/projects/ModernBench/http_client.py"]}
+INFO  2026-05-25T20:54:23 +99ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:23 +9ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T20:54:23 +3ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:23 +1ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:54:23 +15ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:54:23 +1ms service=bus type=session.status publishing
+INFO  2026-05-25T20:54:23 +0ms service=session.prompt session.id=ses_19f158dadffezbB9pEs9hxusks step=2 loop
+INFO  2026-05-25T20:54:23 +3ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:54:23 +16ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T20:54:23 +1ms service=session.tools status=started resolveTools
+INFO  2026-05-25T20:54:23 +0ms service=tool.registry status=started invalid
+INFO  2026-05-25T20:54:23 +0ms service=tool.registry status=completed duration=0 invalid
+INFO  2026-05-25T20:54:23 +0ms service=tool.registry status=started question
+INFO  2026-05-25T20:54:23 +0ms service=tool.registry status=completed duration=0 question
+INFO  2026-05-25T20:54:23 +0ms service=tool.registry status=started bash
+INFO  2026-05-25T20:54:23 +0ms service=tool.registry status=completed duration=0 bash
+INFO  2026-05-25T20:54:23 +0ms service=tool.registry status=started read
+INFO  2026-05-25T20:54:23 +0ms service=tool.registry status=completed duration=0 read
+INFO  2026-05-25T20:54:23 +0ms service=tool.registry status=started glob
+INFO  2026-05-25T20:54:23 +1ms service=tool.registry status=completed duration=1 glob
+INFO  2026-05-25T20:54:23 +0ms service=tool.registry status=started grep
+INFO  2026-05-25T20:54:23 +0ms service=tool.registry status=completed duration=0 grep
+INFO  2026-05-25T20:54:23 +0ms service=tool.registry status=started edit
+INFO  2026-05-25T20:54:23 +0ms service=tool.registry status=completed duration=0 edit
+INFO  2026-05-25T20:54:23 +0ms service=tool.registry status=started write
+INFO  2026-05-25T20:54:23 +0ms service=tool.registry status=completed duration=0 write
+INFO  2026-05-25T20:54:23 +0ms service=tool.registry status=started task
+INFO  2026-05-25T20:54:23 +0ms service=tool.registry status=completed duration=0 task
+INFO  2026-05-25T20:54:23 +1ms service=tool.registry status=started webfetch
+INFO  2026-05-25T20:54:23 +0ms service=tool.registry status=completed duration=0 webfetch
+INFO  2026-05-25T20:54:23 +0ms service=tool.registry status=started todowrite
+INFO  2026-05-25T20:54:23 +0ms service=tool.registry status=completed duration=0 todowrite
+INFO  2026-05-25T20:54:23 +0ms service=tool.registry status=started skill
+INFO  2026-05-25T20:54:23 +0ms service=tool.registry status=completed duration=0 skill
+INFO  2026-05-25T20:54:23 +1ms service=session.tools status=completed duration=3 resolveTools
+INFO  2026-05-25T20:54:23 +7ms service=session.processor session.id=ses_19f158dadffezbB9pEs9hxusks messageID=msg_e60ead7b0001odKFGMBQvJVCRK process
+INFO  2026-05-25T20:54:23 +1ms service=bus type=session.status publishing
+INFO  2026-05-25T20:54:23 +0ms service=llm providerID=DragonCave modelID=qwen3.6-27b session.id=ses_19f158dadffezbB9pEs9hxusks small=false agent=build mode=primary stream
+INFO  2026-05-25T20:54:23 +2ms service=default llm.runtime=ai-sdk llm.provider=DragonCave llm.model=qwen3.6-27b llm runtime selected
+INFO  2026-05-25T20:54:23 +9ms service=bus type=session.updated publishing
+INFO  2026-05-25T20:54:23 +1ms service=bus type=session.diff publishing
+INFO  2026-05-25T20:54:23 +12ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:54:27 +3206ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:27 +3ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:27 +0ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:27 +104ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:27 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:27 +116ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:27 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:27 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:27 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:27 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:28 +117ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:28 +119ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:28 +230ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:28 +1ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:28 +1ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:28 +226ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:28 +227ms service=permission permission=filesystem_list_allowed_directories pattern=* action={"permission":"*","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:54:28 +6ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:28 +3ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:28 +7ms service=bus type=message.part.updated publishing
+[0m⚙ [0mfilesystem_list_allowed_directories Unknown
+INFO  2026-05-25T20:54:28 +16ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T20:54:28 +3ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:28 +1ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:54:28 +16ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:54:28 +1ms service=bus type=session.status publishing
+INFO  2026-05-25T20:54:28 +0ms service=session.prompt session.id=ses_19f158dadffezbB9pEs9hxusks step=3 loop
+INFO  2026-05-25T20:54:28 +4ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:54:28 +17ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T20:54:28 +1ms service=session.tools status=started resolveTools
+INFO  2026-05-25T20:54:28 +0ms service=tool.registry status=started invalid
+INFO  2026-05-25T20:54:28 +0ms service=tool.registry status=completed duration=0 invalid
+INFO  2026-05-25T20:54:28 +0ms service=tool.registry status=started question
+INFO  2026-05-25T20:54:28 +0ms service=tool.registry status=completed duration=0 question
+INFO  2026-05-25T20:54:28 +0ms service=tool.registry status=started bash
+INFO  2026-05-25T20:54:28 +0ms service=tool.registry status=completed duration=0 bash
+INFO  2026-05-25T20:54:28 +0ms service=tool.registry status=started read
+INFO  2026-05-25T20:54:28 +0ms service=tool.registry status=completed duration=0 read
+INFO  2026-05-25T20:54:28 +0ms service=tool.registry status=started glob
+INFO  2026-05-25T20:54:28 +0ms service=tool.registry status=completed duration=0 glob
+INFO  2026-05-25T20:54:28 +0ms service=tool.registry status=started grep
+INFO  2026-05-25T20:54:28 +0ms service=tool.registry status=completed duration=0 grep
+INFO  2026-05-25T20:54:28 +1ms service=tool.registry status=started edit
+INFO  2026-05-25T20:54:28 +0ms service=tool.registry status=completed duration=0 edit
+INFO  2026-05-25T20:54:28 +0ms service=tool.registry status=started write
+INFO  2026-05-25T20:54:28 +0ms service=tool.registry status=completed duration=0 write
+INFO  2026-05-25T20:54:28 +0ms service=tool.registry status=started task
+INFO  2026-05-25T20:54:28 +0ms service=tool.registry status=completed duration=0 task
+INFO  2026-05-25T20:54:28 +0ms service=tool.registry status=started webfetch
+INFO  2026-05-25T20:54:28 +0ms service=tool.registry status=completed duration=0 webfetch
+INFO  2026-05-25T20:54:28 +0ms service=tool.registry status=started todowrite
+INFO  2026-05-25T20:54:28 +0ms service=tool.registry status=completed duration=0 todowrite
+INFO  2026-05-25T20:54:28 +0ms service=tool.registry status=started skill
+INFO  2026-05-25T20:54:28 +1ms service=tool.registry status=completed duration=1 skill
+INFO  2026-05-25T20:54:28 +0ms service=session.tools status=completed duration=2 resolveTools
+INFO  2026-05-25T20:54:28 +9ms service=session.processor session.id=ses_19f158dadffezbB9pEs9hxusks messageID=msg_e60eaeb5500134Dp18UpgwMwbR process
+INFO  2026-05-25T20:54:28 +1ms service=bus type=session.status publishing
+INFO  2026-05-25T20:54:28 +0ms service=llm providerID=DragonCave modelID=qwen3.6-27b session.id=ses_19f158dadffezbB9pEs9hxusks small=false agent=build mode=primary stream
+INFO  2026-05-25T20:54:28 +2ms service=default llm.runtime=ai-sdk llm.provider=DragonCave llm.model=qwen3.6-27b llm runtime selected
+INFO  2026-05-25T20:54:28 +8ms service=bus type=session.updated publishing
+INFO  2026-05-25T20:54:28 +5ms service=bus type=session.diff publishing
+INFO  2026-05-25T20:54:29 +5ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:54:32 +3320ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:32 +1ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:32 +0ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:32 +106ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:32 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:32 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:32 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:32 +112ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:33 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:33 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:33 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:33 +112ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:33 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:33 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:33 +117ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:33 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:33 +112ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:34 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:34 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:34 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:34 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:34 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:34 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:34 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:34 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:34 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:35 +111ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:35 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:35 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:35 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:35 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:35 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:35 +117ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:35 +119ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:35 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:36 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:36 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:36 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:36 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:36 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:36 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:36 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:36 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:37 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:37 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:37 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:37 +229ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:37 +1ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:37 +0ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:37 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:37 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:37 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:37 +116ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:38 +119ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:38 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:38 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:38 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:38 +112ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:38 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:38 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:38 +116ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:38 +111ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:39 +121ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:39 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:39 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:39 +112ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:39 +231ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:40 +1031ms service=permission permission=bash pattern=ls /tmp/ action={"permission":"bash","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:54:40 +1ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:40 +2ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:40 +6ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:40 +7ms service=bus type=message.part.updated publishing
+[0m
+[0m$ [0mls /tmp/
+actual_dashboard_script.js
+bench_full_run.log
+bench_mistral_run.log
+check_js.js
+dash_bench2.log
+dash_bench.log
+dashboard.log
+dashboard.png
+dashboard_script.js
+dashboard_script_safe.js
+dash_fixed.png
+dash.log
+dash_nohup2.log
+dash_nohup.log
+dash_start.log
+full_script.js
+gdm3-config-err-XC0iBY
+mb_ldj8n1f8
+mb_ohrjv4d0
+modernbench
+modernbench_test_1j08hd89
+modernbench_test_7ohw57ir
+node-compile-cache
+opencode
+partial.js
+playwright-artifacts-ked7nj
+playwright-artifacts-nFVmUi
+playwright-artifacts-Ryt4Rn
+playwright-artifacts-vkeb7B
+snap-private-tmp
+systemd-private-6c162ea7f1334ebbb5480b1cdda2d6a2-bluetooth.service-RA5G1y
+systemd-private-6c162ea7f1334ebbb5480b1cdda2d6a2-colord.service-3KzTML
+systemd-private-6c162ea7f1334ebbb5480b1cdda2d6a2-earlyoom.service-rH7kJL
+systemd-private-6c162ea7f1334ebbb5480b1cdda2d6a2-fwupd.service-RLfpdU
+systemd-private-6c162ea7f1334ebbb5480b1cdda2d6a2-lldpd.service-dyaVYa
+systemd-private-6c162ea7f1334ebbb5480b1cdda2d6a2-ModemManager.service-dueEsF
+systemd-private-6c162ea7f1334ebbb5480b1cdda2d6a2-polkit.service-jvFchP
+systemd-private-6c162ea7f1334ebbb5480b1cdda2d6a2-srp_daemon.service-1Z9rjS
+systemd-private-6c162ea7f1334ebbb5480b1cdda2d6a2-switcheroo-control.service-zdajeX
+systemd-private-6c162ea7f1334ebbb5480b1cdda2d6a2-systemd-logind.service-ZwZlKD
+systemd-private-6c162ea7f1334ebbb5480b1cdda2d6a2-systemd-resolved.service-L9wDiH
+systemd-private-6c162ea7f1334ebbb5480b1cdda2d6a2-systemd-timesyncd.service-dQPdNs
+systemd-private-6c162ea7f1334ebbb5480b1cdda2d6a2-upower.service-5zFF6n
+test_all2.js
+test_all.js
+test_js.js
+test_seg.js
+test_sub.js
+tmux-1000
+[0m
+INFO  2026-05-25T20:54:40 +99ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:40 +12ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T20:54:40 +1ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:40 +1ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:54:40 +14ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:54:40 +1ms service=bus type=session.status publishing
+INFO  2026-05-25T20:54:40 +0ms service=session.prompt session.id=ses_19f158dadffezbB9pEs9hxusks step=4 loop
+INFO  2026-05-25T20:54:40 +5ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:54:40 +13ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T20:54:40 +0ms service=session.tools status=started resolveTools
+INFO  2026-05-25T20:54:40 +1ms service=tool.registry status=started invalid
+INFO  2026-05-25T20:54:40 +0ms service=tool.registry status=completed duration=0 invalid
+INFO  2026-05-25T20:54:40 +0ms service=tool.registry status=started question
+INFO  2026-05-25T20:54:40 +0ms service=tool.registry status=completed duration=0 question
+INFO  2026-05-25T20:54:40 +0ms service=tool.registry status=started bash
+INFO  2026-05-25T20:54:40 +0ms service=tool.registry status=completed duration=0 bash
+INFO  2026-05-25T20:54:40 +0ms service=tool.registry status=started read
+INFO  2026-05-25T20:54:40 +0ms service=tool.registry status=completed duration=0 read
+INFO  2026-05-25T20:54:40 +0ms service=tool.registry status=started glob
+INFO  2026-05-25T20:54:40 +0ms service=tool.registry status=completed duration=0 glob
+INFO  2026-05-25T20:54:40 +0ms service=tool.registry status=started grep
+INFO  2026-05-25T20:54:40 +0ms service=tool.registry status=completed duration=0 grep
+INFO  2026-05-25T20:54:40 +0ms service=tool.registry status=started edit
+INFO  2026-05-25T20:54:40 +0ms service=tool.registry status=completed duration=0 edit
+INFO  2026-05-25T20:54:40 +0ms service=tool.registry status=started write
+INFO  2026-05-25T20:54:40 +0ms service=tool.registry status=completed duration=0 write
+INFO  2026-05-25T20:54:40 +0ms service=tool.registry status=started task
+INFO  2026-05-25T20:54:40 +1ms service=tool.registry status=completed duration=1 task
+INFO  2026-05-25T20:54:40 +0ms service=tool.registry status=started webfetch
+INFO  2026-05-25T20:54:40 +0ms service=tool.registry status=completed duration=0 webfetch
+INFO  2026-05-25T20:54:40 +0ms service=tool.registry status=started todowrite
+INFO  2026-05-25T20:54:40 +0ms service=tool.registry status=completed duration=0 todowrite
+INFO  2026-05-25T20:54:40 +0ms service=tool.registry status=started skill
+INFO  2026-05-25T20:54:40 +0ms service=tool.registry status=completed duration=0 skill
+INFO  2026-05-25T20:54:40 +1ms service=session.tools status=completed duration=3 resolveTools
+INFO  2026-05-25T20:54:40 +4ms service=session.processor session.id=ses_19f158dadffezbB9pEs9hxusks messageID=msg_e60eb19ca001gQsve3Op745R5s process
+INFO  2026-05-25T20:54:40 +0ms service=bus type=session.status publishing
+INFO  2026-05-25T20:54:40 +1ms service=llm providerID=DragonCave modelID=qwen3.6-27b session.id=ses_19f158dadffezbB9pEs9hxusks small=false agent=build mode=primary stream
+INFO  2026-05-25T20:54:40 +9ms service=default llm.runtime=ai-sdk llm.provider=DragonCave llm.model=qwen3.6-27b llm runtime selected
+INFO  2026-05-25T20:54:40 +11ms service=bus type=session.updated publishing
+INFO  2026-05-25T20:54:40 +7ms service=bus type=session.diff publishing
+INFO  2026-05-25T20:54:40 +7ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:54:45 +4235ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:45 +1ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:45 +1ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:45 +105ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:45 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:45 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:45 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:45 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:45 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:45 +111ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:46 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:46 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:46 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:46 +112ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:46 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:46 +112ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:46 +117ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:46 +121ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:46 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:47 +118ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:47 +111ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:47 +116ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:47 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:47 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:47 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:47 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:48 +246ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:48 +2ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:48 +0ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:54:48 +219ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:54:58 +9802ms service=snapshot prune=7.days cleanup
+INFO  2026-05-25T20:55:25 +27664ms service=bus type=session.updated publishing
+INFO  2026-05-25T20:56:48 +82648ms service=permission permission=filesystem_write_file pattern=* action={"permission":"*","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:56:48 +9ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:56:48 +8ms service=bus type=message.part.updated publishing
+[0m⚙ [0mfilesystem_write_file {"content":"#!/usr/bin/env python3\n\"\"\"\nOpenAI-compatible chat endpoint benchmark script.\n\nUsage:\n    python bencher.py --questions questions.json --output results.csv \\\n        --base-url https://api.openai.com/v1 --api-key sk-xxx --model gpt-4o\n\n    python bencher.py --questions questions.md --output results.csv \\\n        --base-url http://localhost:8080/v1 --api-key token --model qwen \\\n        --reference references.json --stream\n\nFeatures:\n    - Accepts JSON or markdown questions files\n    - Calls OpenAI-compatible chat endpoint per question\n    - Records latency (ms) and token usage\n    - Scores answers against reference answers (Levenshtein-based similarity)\n    - Outputs per-question CSV + console summary\n    - Supports streaming responses with non-streaming fallback\n\"\"\"\n\nimport argparse\nimport csv\nimport json\nimport os\nimport re\nimport sys\nimport time\nfrom difflib import SequenceMatcher\n\n# ---------------------------------------------------------------------------\n# Question loading\n# ---------------------------------------------------------------------------\n\ndef load_questions(path):\n    \"\"\"Load questions from a JSON or markdown file.\n\n    JSON format:\n        [{\"question\": \"...\", \"id\": \"q1\", \"reference\": \"...\"}, ...]\n    or\n        {\"questions\": [...]}\n\n    Markdown format (one question per heading):\n        ## Q1\n        What is Python?\n\n        ## Q2\n        ...\n    \"\"\"\n    ext = os.path.splitext(path)[1].lower()\n\n    if ext == \".json\":\n        with open(path, \"r\", encoding=\"utf-8\") as f:\n            data = json.load(f)\n        if isinstance(data, dict) and \"questions\" in data:\n            items = data[\"questions\"]\n        elif isinstance(data, list):\n            items = data\n        else:\n            raise ValueError(f\"Unrecognized JSON structure in {path}\")\n        questions = []\n        for i, item in enumerate(items):\n            q = {\n                \"id\": item.get(\"id\", f\"q{i+1}\"),\n                \"question\": item.get(\"question\", item.get(\"prompt\", item.get(\"text\", \"\"))),\n                \"reference\": item.get(\"reference\", item.get(\"answer\", item.get(\"expected\", \"\"))),\n            }\n            questions.append(q)\n        return questions\n\n    elif ext in (\".md\", \".markdown\"):\n        with open(path, \"r\", encoding=\"utf-8\") as f:\n            text = f.read()\n        blocks = re.split(r\"^##\\s+\", text, flags=re.MULTILINE)\n        questions = []\n        for i, block in enumerate(blocks):\n            block = block.strip()\n            if not block:\n                continue\n            lines = block.splitlines()\n            title = lines[0].strip()\n            body = \"\\n\".join(lines[1:]).strip()\n            ref = \"\"\n            ref_match = re.search(r\"---\\s*\\n(Reference|Answer|Expected):\\s*(.*)\", body, re.DOTALL)\n            if ref_match:\n                ref = ref_match.group(2).strip()\n                body = body[:ref_match.start()].strip()\n            questions.append({\n                \"id\": f\"q{i+1}\",\n                \"question\": body or title,\n                \"reference\": ref,\n            })\n        return questions\n    else:\n        raise ValueError(f\"Unsupported file format: {ext}. Use .json or .md\")\n\n\n# ---------------------------------------------------------------------------\n# API client (requests-based, no openai SDK required)\n# ---------------------------------------------------------------------------\n\ndef call_chat_api(base_url, api_key, model, question, stream=True, timeout=120):\n    \"\"\"Call an OpenAI-compatible /chat/completions endpoint.\n\n    Returns dict with keys:\n        content   – full response text\n        latency   – total wall-clock ms\n        prompt_tokens   – from API usage (or 0)\n        completion_tokens – from API usage (or 0)\n        total_tokens      – from API usage (or 0)\n        error       – error string, or None\n    \"\"\"\n    url = base_url.rstrip(\"/\") + \"/chat/completions\"\n    headers = {\n        \"Content-Type\": \"application/json\",\n        \"Authorization\": f\"Bearer {api_key}\",\n    }\n    payload = {\n        \"model\": model,\n        \"messages\": [{\"role\": \"user\", \"content\": question}],\n        \"stream\": stream,\n        \"temperature\": 0.0,\n    }\n\n    result = {\n        \"content\": \"\",\n        \"latency\": 0,\n        \"prompt_tokens\": 0,\n        \"completion_tokens\": 0,\n        \"total_tokens\": 0,\n        \"error\": None,\n    }\n\n    t0 = time.monotonic()\n\n    try:\n        resp = requests.post(url, json=payload, headers=headers, timeout=timeout, stream=stream)\n        resp.raise_for_status()\n\n        if stream:\n            content_parts = []\n            usage = {}\n            for line in resp.iter_lines(decode_unicode=True):\n                line = line.strip()\n                if not line:\n                    continue\n                if line.startswith(\"data: \"):\n                    chunk = line[6:]\n                else:\n                    chunk = line\n                if chunk == \"[DONE]\":\n                    break\n                try:\n                    obj = json.loads(chunk)\n                except json.JSONDecodeError:\n                    continue\n                delta = obj.get(\"choices\", [{}])[0].get(\"delta\", {})\n                if delta.get(\"content\"):\n                    content_parts.append(delta[\"content\"])\n                chunk_usage = obj.get(\"usage\", {})\n                if chunk_usage:\n                    usage = chunk_usage\n            result[\"content\"] = \"\".join(content_parts)\n            result[\"prompt_tokens\"] = usage.get(\"prompt_tokens\", 0)\n            result[\"completion_tokens\"] = usage.get(\"completion_tokens\", 0)\n            result[\"total_tokens\"] = usage.get(\"total_tokens\", 0)\n        else:\n            body = resp.json()\n            result[\"content\"] = body.get(\"choices\", [{}])[0].get(\"message\", {}).get(\"content\", \"\")\n            usage = body.get(\"usage\", {})\n            result[\"prompt_tokens\"] = usage.get(\"prompt_tokens\", 0)\n            result[\"completion_tokens\"] = usage.get(\"completion_tokens\", 0)\n            result[\"total_tokens\"] = usage.get(\"total_tokens\", 0)\n\n    except Exception as e:\n        result[\"error\"] = str(e)\n        if stream:\n            try:\n                result = _fallback_nonstream(base_url, api_key, model, question, timeout)\n            except Exception as e2:\n                result[\"error\"] = f\"Both stream and fallback failed: {e2}\"\n\n    elapsed = (time.monotonic() - t0) * 1000\n    result[\"latency\"] = round(elapsed, 2)\n    return result\n\n\ndef _fallback_nonstream(base_url, api_key, model, question, timeout=120):\n    \"\"\"Non-streaming fallback when streaming fails.\"\"\"\n    url = base_url.rstrip(\"/\") + \"/chat/completions\"\n    headers = {\n        \"Content-Type\": \"application/json\",\n        \"Authorization\": f\"Bearer {api_key}\",\n    }\n    payload = {\n        \"model\": model,\n        \"messages\": [{\"role\": \"user\", \"content\": question}],\n        \"stream\": False,\n        \"temperature\": 0.0,\n    }\n    resp = requests.post(url, json=payload, headers=headers, timeout=timeout)\n    resp.raise_for_status()\n    body = resp.json()\n    content = body.get(\"choices\", [{}])[0].get(\"message\", {}).get(\"content\", \"\")\n    usage = body.get(\"usage\", {})\n    return {\n        \"content\": content,\n        \"latency\": 0,\n        \"prompt_tokens\": usage.get(\"prompt_tokens\", 0),\n        \"completion_tokens\": usage.get(\"completion_tokens\", 0),\n        \"total_tokens\": usage.get(\"total_tokens\", 0),\n        \"error\": None,\n    }\n\n\n# ---------------------------------------------------------------------------\n# Scoring\n# ---------------------------------------------------------------------------\n\ndef score_answer(answer, reference):\n    \"\"\"Score an answer against a reference using normalized Levenshtein similarity.\n\n    Returns float in [0, 1].  1 = exact match.\n    \"\"\"\n    if not reference:\n        return None\n    if not answer:\n        return 0.0\n    s = SequenceMatcher(None, answer.lower().strip(), reference.lower().strip()).ratio()\n    return round(s, 4)\n\n\n# ---------------------------------------------------------------------------\n# Output\n# ---------------------------------------------------------------------------\n\ndef write_csv(results, path):\n    \"\"\"Write results to a CSV file.\"\"\"\n    fieldnames = [\n        \"id\", \"question\", \"answer\", \"reference\", \"latency_ms\",\n        \"prompt_tokens\", \"completion_tokens\", \"total_tokens\",\n        \"score\", \"error\",\n    ]\n    with open(path, \"w\", newline=\"\", encoding=\"utf-8\") as f:\n        writer = csv.DictWriter(f, fieldnames=fieldnames)\n        writer.writeheader()\n        for r in results:\n            writer.writerow(r)\n\n\ndef print_summary(results):\n    \"\"\"Print a concise summary to stdout.\"\"\"\n    total = len(results)\n    if total == 0:\n        print(\"No results to summarize.\")\n        return\n\n    errors = [r for r in results if r[\"error\"]]\n    latencies = [r[\"latency\"] for r in results if not r[\"error\"]]\n    scores = [r[\"score\"] for r in results if r[\"score\"] is not None]\n    comp_tokens = [r[\"completion_tokens\"] for r in results if not r[\"error\"]]\n    prompt_tokens = [r[\"prompt_tokens\"] for r in results if not r[\"error\"]]\n\n    print(f\"\\n{'='*52}\")\n    print(f\"  BENCHMARK SUMMARY  ({total} questions)\")\n    print(f\"{'='*52}\")\n    print(f\"  Completed : {total - len(errors)}/{total}\")\n    print(f\"  Errors    : {len(errors)}\")\n    if latencies:\n        print(f\"  Avg Latency : {sum(latencies)/len(latencies):.1f} ms\")\n        print(f\"  Min Latency : {min(latencies):.1f} ms\")\n        print(f\"  Max Latency : {max(latencies):.1f} ms\")\n    if comp_tokens:\n        print(f\"  Total Comp Tokens : {sum(comp_tokens)}\")\n    if prompt_tokens:\n        print(f\"  Total Prompt Tokens : {sum(prompt_tokens)}\")\n    if scores:\n        print(f\"  Avg Score   : {sum(scores)/len(scores):.4f}\")\n        print(f\"  Min Score   : {min(scores):.4f}\")\n        print(f\"  Max Score   : {max(scores):.4f}\")\n    print(f\"{'='*52}\\n\")\n\n\n# ---------------------------------------------------------------------------\n# Main\n# ---------------------------------------------------------------------------\n\ndef main():\n    parser = argparse.ArgumentParser(\n        description=\"Benchmark an OpenAI-compatible chat endpoint.\",\n        formatter_class=argparse.RawDescriptionHelpFormatter,\n        epilog=\"\"\"\nExamples:\n  %(prog)s -q questions.json -o results.csv \\\\\n      --base-url https://api.openai.com/v1 --api-key sk-xxx --model gpt-4o\n\n  %(prog)s -q questions.md -o results.csv \\\\\n      --base-url http://localhost:8080/v1 --api-key token --model qwen \\\\\n      --reference refs.json --stream\n        \"\"\",\n    )\n    parser.add_argument(\"-q\", \"--questions\", required=True, help=\"Path to questions file (.json or .md)\")\n    parser.add_argument(\"-o\", \"--output\", default=\"results.csv\", help=\"Output CSV path (default: results.csv)\")\n    parser.add_argument(\"--base-url\", required=True, help=\"Base URL of the API (e.g. https://api.openai.com/v1)\")\n    parser.add_argument(\"--api-key\", required=True, help=\"API key\")\n    parser.add_argument(\"--model\", required=True, help=\"Model name\")\n    parser.add_argument(\"--reference\", help=\"Path to separate reference answers JSON\")\n    parser.add_argument(\"--stream\", action=\"store_true\", default=True, help=\"Use streaming (default: on)\")\n    parser.add_argument(\"--no-stream\", dest=\"stream\", action=\"store_false\", help=\"Disable streaming\")\n    parser.add_argument(\"--timeout\", type=int, default=120, help=\"Per-request timeout in seconds (default: 120)\")\n\n    args = parser.parse_args()\n\n    # Load questions\n    questions = load_questions(args.questions)\n\n    # Load external reference file if provided\n    if args.reference:\n        with open(args.reference, \"r\", encoding=\"utf-8\") as f:\n            ref_data = json.load(f)\n        ref_map = {}\n        if isinstance(ref_data, dict):\n            if \"references\" in ref_data:\n                for item in ref_data[\"references\"]:\n                    ref_map[item[\"id\"]] = item.get(\"reference\", item.get(\"answer\", \"\"))\n            else:\n                ref_map = ref_data\n        elif isinstance(ref_data, list):\n            for item in ref_data:\n                ref_map[item[\"id\"]] = item.get(\"reference\", item.get(\"answer\", \"\"))\n        for q in questions:\n            if q[\"reference\"]:\n                continue\n            q[\"reference\"] = ref_map.get(q[\"id\"], \"\")\n\n    # Run benchmark\n    results = []\n    print(f\"Starting benchmark: {len(questions)} question(s), model={args.model}, stream={args.stream}\")\n\n    for i, q in enumerate(questions):\n        qid = q[\"id\"]\n        qtext = q[\"question\"]\n        ref = q.get(\"reference\", \"\")\n        print(f\"[{i+1}/{len(questions)}] {qid} ... \", end=\"\", flush=True)\n\n        res = call_chat_api(args.base_url, args.api_key, args.model, qtext, stream=args.stream, timeout=args.timeout)\n        score = score_answer(res[\"content\"], ref)\n\n        row = {\n            \"id\": qid,\n            \"question\": qtext,\n            \"answer\": res[\"content\"],\n            \"reference\": ref,\n            \"latency_ms\": res[\"latency\"],\n            \"prompt_tokens\": res[\"prompt_tokens\"],\n            \"completion_tokens\": res[\"completion_tokens\"],\n            \"total_tokens\": res[\"total_tokens\"],\n            \"score\": score,\n            \"error\": res[\"error\"],\n        }\n        results.append(row)\n\n        if res[\"error\"]:\n            print(f\"ERROR: {res['error']}\")\n        else:\n            print(f\"OK  ({res['latency']}ms, {res['completion_tokens']} tokens, score={score})\")\n\n    # Write CSV\n    write_csv(results, args.output)\n    print(f\"\\nResults written to {args.output}\")\n\n    # Summary\n    print_summary(results)\n\n    return 0 if not any(r[\"error\"] for r in results) else 1\n\n\nif __name__ == \"__main__\":\n    main()\n","path":"/tmp/bencher.py"}
+INFO  2026-05-25T20:56:48 +107ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:56:48 +13ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T20:56:48 +1ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:56:48 +1ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:56:48 +13ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:56:48 +0ms service=bus type=session.status publishing
+INFO  2026-05-25T20:56:48 +1ms service=session.prompt session.id=ses_19f158dadffezbB9pEs9hxusks step=5 loop
+INFO  2026-05-25T20:56:48 +2ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:56:48 +12ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T20:56:48 +1ms service=session.tools status=started resolveTools
+INFO  2026-05-25T20:56:48 +0ms service=tool.registry status=started invalid
+INFO  2026-05-25T20:56:48 +0ms service=tool.registry status=completed duration=0 invalid
+INFO  2026-05-25T20:56:48 +0ms service=tool.registry status=started question
+INFO  2026-05-25T20:56:48 +0ms service=tool.registry status=completed duration=0 question
+INFO  2026-05-25T20:56:48 +0ms service=tool.registry status=started bash
+INFO  2026-05-25T20:56:48 +0ms service=tool.registry status=completed duration=0 bash
+INFO  2026-05-25T20:56:48 +0ms service=tool.registry status=started read
+INFO  2026-05-25T20:56:48 +0ms service=tool.registry status=completed duration=0 read
+INFO  2026-05-25T20:56:48 +0ms service=tool.registry status=started glob
+INFO  2026-05-25T20:56:48 +0ms service=tool.registry status=completed duration=0 glob
+INFO  2026-05-25T20:56:48 +0ms service=tool.registry status=started grep
+INFO  2026-05-25T20:56:48 +0ms service=tool.registry status=completed duration=0 grep
+INFO  2026-05-25T20:56:48 +0ms service=tool.registry status=started edit
+INFO  2026-05-25T20:56:48 +0ms service=tool.registry status=completed duration=0 edit
+INFO  2026-05-25T20:56:48 +0ms service=tool.registry status=started write
+INFO  2026-05-25T20:56:48 +0ms service=tool.registry status=completed duration=0 write
+INFO  2026-05-25T20:56:48 +0ms service=tool.registry status=started task
+INFO  2026-05-25T20:56:48 +0ms service=tool.registry status=completed duration=0 task
+INFO  2026-05-25T20:56:48 +0ms service=tool.registry status=started webfetch
+INFO  2026-05-25T20:56:48 +0ms service=tool.registry status=completed duration=0 webfetch
+INFO  2026-05-25T20:56:48 +0ms service=tool.registry status=started todowrite
+INFO  2026-05-25T20:56:48 +0ms service=tool.registry status=completed duration=0 todowrite
+INFO  2026-05-25T20:56:48 +0ms service=tool.registry status=started skill
+INFO  2026-05-25T20:56:48 +0ms service=tool.registry status=completed duration=0 skill
+INFO  2026-05-25T20:56:48 +1ms service=session.tools status=completed duration=1 resolveTools
+INFO  2026-05-25T20:56:48 +1ms service=session.processor session.id=ses_19f158dadffezbB9pEs9hxusks messageID=msg_e60ed0c6c001sj4puE5H427MwF process
+INFO  2026-05-25T20:56:48 +1ms service=bus type=session.status publishing
+INFO  2026-05-25T20:56:48 +0ms service=llm providerID=DragonCave modelID=qwen3.6-27b session.id=ses_19f158dadffezbB9pEs9hxusks small=false agent=build mode=primary stream
+INFO  2026-05-25T20:56:48 +1ms service=default llm.runtime=ai-sdk llm.provider=DragonCave llm.model=qwen3.6-27b llm runtime selected
+INFO  2026-05-25T20:56:48 +11ms service=bus type=session.updated publishing
+INFO  2026-05-25T20:56:48 +1ms service=bus type=session.diff publishing
+INFO  2026-05-25T20:56:48 +4ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:56:54 +6248ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:56:54 +2ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:56:54 +1ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:56:54 +110ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:56:55 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:56:55 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:56:55 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:56:55 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:56:55 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:56:55 +131ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:56:55 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:56:55 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:56:55 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:56:56 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:56:56 +126ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:56:56 +126ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:56:56 +1ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:56:56 +0ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:56:56 +246ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:58:47 +110943ms service=shell-tool arg=/tmp/bencher.py resolved=/tmp/bencher.py resolved path
+INFO  2026-05-25T20:58:47 +2ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:58:47 +2ms service=permission permission=external_directory pattern=/tmp/* action={"permission":"external_directory","pattern":"*","action":"ask"} evaluated
+INFO  2026-05-25T20:58:47 +0ms service=permission id=per_e60eedd900010y36mOk77v0S0p permission=external_directory patterns=["/tmp/*"] asking
+INFO  2026-05-25T20:58:47 +0ms service=bus type=permission.asked publishing
+[93m[1m! [0mpermission requested: external_directory (/tmp/*); auto-rejecting
+INFO  2026-05-25T20:58:47 +2ms service=bus type=permission.replied publishing
+INFO  2026-05-25T20:58:47 +3ms service=bus type=message.part.updated publishing
+[0m✗ [0mcat > /tmp/bencher.py << 'PYTHON_EOF'
+#!/usr/bin/env python3
+"""
+OpenAI-compatible chat endpoint benchmark script.
+
+Usage:
+    python bencher.py --questions questions.json --output results.csv \
+        --base-url https://api.openai.com/v1 --api-key sk-xxx --model gpt-4o
+
+    python bencher.py --questions questions.md --output results.csv \
+        --base-url http://localhost:8080/v1 --api-key token --model qwen \
+        --reference references.json --stream
+
+Features:
+    - Accepts JSON or markdown questions files
+    - Calls OpenAI-compatible chat endpoint per question
+    - Records latency (ms) and token usage
+    - Scores answers against reference answers (SequenceMatcher similarity)
+    - Outputs per-question CSV + console summary
+    - Supports streaming responses with non-streaming fallback
+"""
+
+import argparse
+import csv
+import json
+import os
+import re
+import sys
+import time
+
+try:
+    import requests
+except ImportError:
+    print("Error: 'requests' package is required. Install with: pip install requests", file=sys.stderr)
+    sys.exit(1)
+
+from difflib import SequenceMatcher
+
+
+# ---------------------------------------------------------------------------
+# Question loading
+# ---------------------------------------------------------------------------
+
+def load_questions(path):
+    """Load questions from a JSON or markdown file.
+
+    JSON format:
+        [{"question": "...", "id": "q1", "reference": "..."}, ...]
+    or
+        {"questions": [...]}
+
+    Markdown format (one question per heading):
+        ## Q1
+        What is Python?
+
+        ## Q2
+        ...
+    """
+    ext = os.path.splitext(path)[1].lower()
+
+    if ext == ".json":
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict) and "questions" in data:
+            items = data["questions"]
+        elif isinstance(data, list):
+            items = data
+        else:
+            raise ValueError(f"Unrecognized JSON structure in {path}")
+        questions = []
+        for i, item in enumerate(items):
+            q = {
+                "id": item.get("id", f"q{i+1}"),
+                "question": item.get("question", item.get("prompt", item.get("text", ""))),
+                "reference": item.get("reference", item.get("answer", item.get("expected", ""))),
+            }
+            questions.append(q)
+        return questions
+
+    elif ext in (".md", ".markdown"):
+        with open(path, "r", encoding="utf-8") as f:
+            text = f.read()
+        blocks = re.split(r"^##\s+", text, flags=re.MULTILINE)
+        questions = []
+        for i, block in enumerate(blocks):
+            block = block.strip()
+            if not block:
+                continue
+            lines = block.splitlines()
+            title = lines[0].strip()
+            body = "\n".join(lines[1:]).strip()
+            ref = ""
+            ref_match = re.search(r"---\s*\n(Reference|Answer|Expected):\s*(.*)", body, re.DOTALL)
+            if ref_match:
+                ref = ref_match.group(2).strip()
+                body = body[:ref_match.start()].strip()
+            questions.append({
+                "id": f"q{i+1}",
+                "question": body or title,
+                "reference": ref,
+            })
+        return questions
+    else:
+        raise ValueError(f"Unsupported file format: {ext}. Use .json or .md")
+
+
+# ---------------------------------------------------------------------------
+# API client (requests-based, no openai SDK required)
+# ---------------------------------------------------------------------------
+
+def call_chat_api(base_url, api_key, model, question, stream=True, timeout=120):
+    """Call an OpenAI-compatible /chat/completions endpoint.
+
+    Returns dict with keys:
+        content, latency, prompt_tokens, completion_tokens, total_tokens, error
+    """
+    url = base_url.rstrip("/") + "/chat/completions"
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {api_key}",
+    }
+    payload = {
+        "model": model,
+        "messages": [{"role": "user", "content": question}],
+        "stream": stream,
+        "temperature": 0.0,
+    }
+
+    result = {
+        "content": "",
+        "latency": 0,
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 0,
+        "error": None,
+    }
+
+    t0 = time.monotonic()
+
+    try:
+        resp = requests.post(url, json=payload, headers=headers, timeout=timeout, stream=stream)
+        resp.raise_for_status()
+
+        if stream:
+            content_parts = []
+            usage = {}
+            for line in resp.iter_lines(decode_unicode=True):
+                line = line.strip()
+                if not line:
+                    continue
+                if line.startswith("data: "):
+                    chunk = line[6:]
+                else:
+                    chunk = line
+                if chunk == "[DONE]":
+                    break
+                try:
+                    obj = json.loads(chunk)
+                except json.JSONDecodeError:
+                    continue
+                delta = obj.get("choices", [{}])[0].get("delta", {})
+                if delta.get("content"):
+                    content_parts.append(delta["content"])
+                chunk_usage = obj.get("usage", {})
+                if chunk_usage:
+                    usage = chunk_usage
+            result["content"] = "".join(content_parts)
+            result["prompt_tokens"] = usage.get("prompt_tokens", 0)
+            result["completion_tokens"] = usage.get("completion_tokens", 0)
+            result["total_tokens"] = usage.get("total_tokens", 0)
+        else:
+            body = resp.json()
+            result["content"] = body.get("choices", [{}])[0].get("message", {}).get("content", "")
+            usage = body.get("usage", {})
+            result["prompt_tokens"] = usage.get("prompt_tokens", 0)
+            result["completion_tokens"] = usage.get("completion_tokens", 0)
+            result["total_tokens"] = usage.get("total_tokens", 0)
+
+    except Exception as e:
+        result["error"] = str(e)
+        if stream:
+            try:
+                fallback = _fallback_nonstream(base_url, api_key, model, question, timeout)
+                result["content"] = fallback["content"]
+                result["prompt_tokens"] = fallback["prompt_tokens"]
+                result["completion_tokens"] = fallback["completion_tokens"]
+                result["total_tokens"] = fallback["total_tokens"]
+                result["error"] = f"stream failed, used fallback: {e}"
+            except Exception as e2:
+                result["error"] = f"Both stream and fallback failed: {e2}"
+
+    elapsed = (time.monotonic() - t0) * 1000
+    result["latency"] = round(elapsed, 2)
+    return result
+
+
+def _fallback_nonstream(base_url, api_key, model, question, timeout=120):
+    """Non-streaming fallback when streaming fails."""
+    url = base_url.rstrip("/") + "/chat/completions"
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {api_key}",
+    }
+    payload = {
+        "model": model,
+        "messages": [{"role": "user", "content": question}],
+        "stream": False,
+        "temperature": 0.0,
+    }
+    resp = requests.post(url, json=payload, headers=headers, timeout=timeout)
+    resp.raise_for_status()
+    body = resp.json()
+    content = body.get("choices", [{}])[0].get("message", {}).get("content", "")
+    usage = body.get("usage", {})
+    return {
+        "content": content,
+        "latency": 0,
+        "prompt_tokens": usage.get("prompt_tokens", 0),
+        "completion_tokens": usage.get("completion_tokens", 0),
+        "total_tokens": usage.get("total_tokens", 0),
+        "error": None,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Scoring
+# ---------------------------------------------------------------------------
+
+def score_answer(answer, reference):
+    """Score an answer against a reference using normalized SequenceMatcher ratio.
+
+    Returns float in [0, 1].  1 = exact match.  None if no reference.
+    """
+    if not reference:
+        return None
+    if not answer:
+        return 0.0
+    s = SequenceMatcher(None, answer.lower().strip(), reference.lower().strip()).ratio()
+    return round(s, 4)
+
+
+# ---------------------------------------------------------------------------
+# Output
+# ---------------------------------------------------------------------------
+
+def write_csv(results, path):
+    """Write results to a CSV file."""
+    fieldnames = [
+        "id", "question", "answer", "reference", "latency_ms",
+        "prompt_tokens", "completion_tokens", "total_tokens",
+        "score", "error",
+    ]
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
+        for r in results:
+            writer.writerow(r)
+
+
+def print_summary(results):
+    """Print a concise summary to stdout."""
+    total = len(results)
+    if total == 0:
+        print("No results to summarize.")
+        return
+
+    errors = [r for r in results if r["error"]]
+    latencies = [r["latency"] for r in results if not r["error"]]
+    scores = [r["score"] for r in results if r["score"] is not None]
+    comp_tokens = [r["completion_tokens"] for r in results if not r["error"]]
+    prompt_tokens = [r["prompt_tokens"] for r in results if not r["error"]]
+
+    print(f"\n{'='*56}")
+    print(f"  BENCHMARK SUMMARY  ({total} question(s))")
+    print(f"{'='*56}")
+    print(f"  Completed : {total - len(errors)}/{total}")
+    print(f"  Errors    : {len(errors)}")
+    if latencies:
+        print(f"  Avg Latency : {sum(latencies)/len(latencies):.1f} ms")
+        print(f"  Min Latency : {min(latencies):.1f} ms")
+        print(f"  Max Latency : {max(latencies):.1f} ms")
+    if comp_tokens:
+        print(f"  Total Comp Tokens : {sum(comp_tokens)}")
+    if prompt_tokens:
+        print(f"  Total Prompt Tokens : {sum(prompt_tokens)}")
+    if scores:
+        print(f"  Avg Score   : {sum(scores)/len(scores):.4f}")
+        print(f"  Min Score   : {min(scores):.4f}")
+        print(f"  Max Score   : {max(scores):.4f}")
+    print(f"{'='*56}\n")
+
+
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Benchmark an OpenAI-compatible chat endpoint.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+Examples:
+  %(prog)s -q questions.json -o results.csv \\
+      --base-url https://api.openai.com/v1 --api-key sk-xxx --model gpt-4o
+
+  %(prog)s -q questions.md -o results.csv \\
+      --base-url http://localhost:8080/v1 --api-key token --model qwen \\
+      --reference refs.json --stream
+        """,
+    )
+    parser.add_argument("-q", "--questions", required=True, help="Path to questions file (.json or .md)")
+    parser.add_argument("-o", "--output", default="results.csv", help="Output CSV path (default: results.csv)")
+    parser.add_argument("--base-url", required=True, help="Base URL of the API (e.g. https://api.openai.com/v1)")
+    parser.add_argument("--api-key", required=True, help="API key")
+    parser.add_argument("--model", required=True, help="Model name")
+    parser.add_argument("--reference", help="Path to separate reference answers JSON")
+    parser.add_argument("--stream", action="store_true", default=True, help="Use streaming (default: on)")
+    parser.add_argument("--no-stream", dest="stream", action="store_false", help="Disable streaming")
+    parser.add_argument("--timeout", type=int, default=120, help="Per-request timeout in seconds (default: 120)")
+
+    args = parser.parse_args()
+
+    # Load questions
+    questions = load_questions(args.questions)
+
+    # Load external reference file if provided
+    if args.reference:
+        with open(args.reference, "r", encoding="utf-8") as f:
+            ref_data = json.load(f)
+        ref_map = {}
+        if isinstance(ref_data, dict):
+            if "references" in ref_data:
+                for item in ref_data["references"]:
+                    ref_map[item["id"]] = item.get("reference", item.get("answer", ""))
+            else:
+                ref_map = ref_data
+        elif isinstance(ref_data, list):
+            for item in ref_data:
+                ref_map[item["id"]] = item.get("reference", item.get("answer", ""))
+        for q in questions:
+            if q["reference"]:
+                continue
+            q["reference"] = ref_map.get(q["id"], "")
+
+    # Run benchmark
+    results = []
+    print(f"Starting benchmark: {len(questions)} question(s), model={args.model}, stream={args.stream}")
+
+    for i, q in enumerate(questions):
+        qid = q["id"]
+        qtext = q["question"]
+        ref = q.get("reference", "")
+        print(f"[{i+1}/{len(questions)}] {qid} ... ", end="", flush=True)
+
+        res = call_chat_api(args.base_url, args.api_key, args.model, qtext, stream=args.stream, timeout=args.timeout)
+        score = score_answer(res["content"], ref)
+
+        row = {
+            "id": qid,
+            "question": qtext,
+            "answer": res["content"],
+            "reference": ref,
+            "latency_ms": res["latency"],
+            "prompt_tokens": res["prompt_tokens"],
+            "completion_tokens": res["completion_tokens"],
+            "total_tokens": res["total_tokens"],
+            "score": score,
+            "error": res["error"],
+        }
+        results.append(row)
+
+        if res["error"]:
+            print(f"ERROR: {res['error']}")
+        else:
+            print(f"OK  ({res['latency']}ms, {res['completion_tokens']} tokens, score={score})")
+
+    # Write CSV
+    write_csv(results, args.output)
+    print(f"\nResults written to {args.output}")
+
+    # Summary
+    print_summary(results)
+
+    return 0 if not any(r["error"] for r in results) else 1
+
+
+if __name__ == "__main__":
+    main()
+PYTHON_EOF
+chmod +x /tmp/bencher.py failed
+[91m[1mError: [0mThe user rejected permission to use this specific tool call.
+INFO  2026-05-25T20:58:47 +111ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:58:47 +12ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T20:58:47 +2ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:58:47 +2ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:58:47 +15ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:58:47 +5ms service=bus type=session.status publishing
+INFO  2026-05-25T20:58:47 +0ms service=bus type=session.idle publishing
+INFO  2026-05-25T20:58:47 +4ms service=default directory=/tmp/modernbench disposing instance
+INFO  2026-05-25T20:58:47 +2ms service=bus type=* unsubscribing
+INFO  2026-05-25T20:58:47 +0ms service=bus type=command.executed unsubscribing
+INFO  2026-05-25T20:58:47 +1ms service=bus type=session.deleted unsubscribing
+INFO  2026-05-25T20:58:47 +0ms service=bus type=session.diff unsubscribing
+INFO  2026-05-25T20:58:47 +0ms service=bus type=message.part.updated unsubscribing
+INFO  2026-05-25T20:58:47 +0ms service=bus type=message.updated unsubscribing
+INFO  2026-05-25T20:58:47 +0ms service=bus type=session.updated unsubscribing

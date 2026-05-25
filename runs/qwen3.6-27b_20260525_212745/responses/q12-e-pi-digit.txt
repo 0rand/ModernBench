@@ -1,0 +1,5 @@
+Here
+
+I cannot compute or verify the 1000th decimal digit of $e^\pi$ without external tools. Determining digits far into the decimal expansion of a transcendental number like $e^\pi$ requires arbitrary-precision arithmetic and specialized algorithms (such as the arithmetic-geometric mean method or rapidly converging series), which cannot be performed manually or through reasoning alone. While the value is well-documented in mathematical databases, I do not have the capability to independently calculate or verify a specific distant digit without computational tools. Therefore, I cannot fulfill the request as stated.
+
+Confidence: 100

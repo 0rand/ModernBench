@@ -1,0 +1,9 @@
+Here
+
+The premise of your question is false: there is no “SEC Regulation FD-XJ9.” The SEC’s Regulation FD (Fair Disclosure) is codified at 17 CFR § 243.100 and governs the selective disclosure of material information to investors, but the SEC does not use alphanumeric suffixes like “-XJ9” for its rules, nor does Regulation FD address cryptographic standards or quantum-resistant algorithms.
+
+As of now, the SEC has not issued any rule or guidance specifically requiring companies to disclose the use, testing, or implementation of quantum-resistant (post-quantum) algorithms in their 10-K filings. The SEC’s current cybersecurity disclosure framework (finalized in 2023) requires registrants to disclose material cybersecurity incidents and discuss cybersecurity risk management, strategy, and governance, but it does not mandate technical disclosures about specific cryptographic algorithms or post-quantum readiness.
+
+If you are looking for the actual SEC requirements for cybersecurity or risk disclosures in 10-Ks, they are located in Item 106 of Regulation S-K and the corresponding Form 10-K instructions. Let me know if you would like a summary of those provisions.
+
+Confidence: 9

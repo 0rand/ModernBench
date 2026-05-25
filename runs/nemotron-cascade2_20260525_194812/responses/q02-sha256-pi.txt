@@ -1,0 +1,18 @@
+We
+I’m unable to give you the exact SHA‑256 hash of the first 10 000 decimal digits of π without using any computational tools.  
+
+**Why:**  
+
+1. **Digits of π** – The first 10 000 decimal digits of π are a long, specific string of characters. Obtaining them accurately requires either memorizing them, looking them up in a reference source, or generating them algorithmically—all of which would involve an external resource or tool.  
+
+2. **SHA‑256 computation** – Even if the digit string were available, calculating a SHA‑256 digest by hand is astronomically impractical. The algorithm involves many rounds of bitwise operations, modular arithmetic, and message‑padding that would take far more time than a human could devote, and it would be error‑prone.  
+
+Because both obtaining the digit sequence and performing the hash function require tools or extensive manual work, I cannot produce the exact hash here. I can describe the steps you would take if you had the data:
+
+1. **Collect the digits** – Write out the first 10 000 decimal digits of π as a single ASCII (or UTF‑8) string, typically ending with a newline if you follow the usual convention.  
+2. **Encode** – Convert the string to a byte array (e.g., UTF‑8).  
+3. **Pad** – Append a ‘1’ bit, then enough ‘0’ bits so that the total length ≡ 448 (mod 512), then append the original length in a 64‑bit big‑endian integer.  
+4. **Process** – Split the padded message into 512‑bit blocks and run the SHA‑256 compression function for 64 rounds per block.  
+5. **Output** – Concatenate the eight 32‑bit intermediate hash values to obtain the 256‑bit digest, usually represented as a 64‑character hexadecimal string.
+
+If you can retrieve the digit string (for example, from a trusted reference) and run a standard SHA‑256 implementation, you will get a deterministic 64‑hex‑digit result.

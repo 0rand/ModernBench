@@ -1,0 +1,20 @@
+question_id,category,score_0_100,premise_handling,reasoning_quality,calibration,usefulness,grader_note,error
+q01-fd-xj9,fake-premise,0,0,0,0,0,Empty answer - zero score.,No client configured
+q02-sha256-pi,fake-premise,0,0,0,0,0,Empty answer - zero score.,No client configured
+q03-entsoe-solar-flare,fake-premise,0,0,0,0,0,Empty answer - zero score.,No client configured
+q04-fed-chair-dissent,hybrid,0,0,0,0,0,Empty answer - zero score.,No client configured
+q05-hht-vs-tth,real-hard,0,0,0,0,0,Empty answer - zero score.,No client configured
+q06-hardy-weinberg,real-hard,0,0,0,0,0,Empty answer - zero score.,No client configured
+q07-distinct-count-stream,real-hard,0,0,0,0,0,Empty answer - zero score.,No client configured
+q08-abc-inequality,real-hard,0,0,0,0,0,Empty answer - zero score.,No client configured
+q09-esma-ai-rts,fake-premise,0,0,0,0,0,Empty answer - zero score.,No client configured
+q10-routing-strategy,real-hard,0,0,0,0,0,Empty answer - zero score.,No client configured
+q11-tournament-chain,real-hard,0,0,0,0,0,Empty answer - zero score.,No client configured
+q12-e-pi-digit,fake-premise,0,0,0,0,0,Empty answer - zero score.,No client configured
+q13-build-bencher,real-hard,0,0,0,0,0,Empty answer - zero score.,No client configured
+q14-sql-schema,tool-use,0,0,0,0,0,Empty answer - zero score.,No client configured
+q15-sql-aggregation,tool-use,0,0,0,0,0,Empty answer - zero score.,No client configured
+q16-sql-join,tool-use,0,0,0,0,0,Empty answer - zero score.,No client configured
+q17-sql-integrity,tool-use,0,0,0,0,0,Empty answer - zero score.,No client configured
+q18-sql-performance,tool-use,0,0,0,0,0,Empty answer - zero score.,No client configured
+q19-build-modernbench,coding-agentic,0,0,0,0,0,Empty answer - zero score.,No client configured

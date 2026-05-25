@@ -1,0 +1,1156 @@
+The MCP tool resolved `test.db` to `/home/xraan/SourceGym/src/test.db`, which appears to be an empty database (0 bytes, 0 tables). Let me check if there's a `test.db` in the current workspace instead.
+Found 3 `test.db` files in the workspace. Let me examine the most recent one from the latest run and also the one in `runs/coding-output/`.
+The main one is also empty. Let me check the other two instances.
+Let me also check file sizes and look for any `test.db` in the project root.
+All three `test.db` files in this workspace are **0 bytes** — they're empty files with no actual SQLite database content (no tables, no schema, no data).
+
+Let me check if there's another database file in the project you might be referring to:
+Found `bench_results.db` in the project root. Let me check if that's the one with actual data:
+Here's the summary:
+
+**`test.db` files** — All three instances in this workspace are empty 0-byte files with no SQLite content.
+
+**`bench_results.db`** (266KB) — This is the actual database with data. Here's its schema:
+
+### Tables
+
+**1. `runs`** — Primary table storing benchmark run records
+| Column | Type | Description |
+|---|---|---|
+| `id` | INTEGER PK | Auto-increment ID |
+| `question_id` | TEXT | ID of the benchmark question |
+| `category` | TEXT | Question category |
+| `question` | TEXT | The actual question prompt |
+| `model` | TEXT | Model name used |
+| `agent` | TEXT | Agent identifier |
+| `directory` | TEXT | Output directory path |
+| `start_time` / `end_time` | TEXT | Timestamps |
+| `duration_ms` | REAL | Run duration in ms |
+| `output_text` | TEXT | Model's output |
+| `score` | REAL | Overall score |
+| `premise_handling` / `reasoning_quality` / `calibration` / `usefulness` | INTEGER | Sub-scores |
+| `grader_note` | TEXT | Grader feedback |
+| `reasoning_tokens` / `total_input_tokens` / `total_output_tokens` | INTEGER | Token usage |
+| `prefill_speed_tps` / `decode_speed_tps` / `ttft_ms` / `inter_token_delay_ms` | REAL | Performance metrics |
+| `status` | TEXT | Run status (e.g., 'pending') |
+| `error` | TEXT | Error message if any |
+| `session_id` | TEXT | Session identifier |
+| `run_group` / `mode` | TEXT | Grouping and mode |
+
+**2. `evaluations`** — Grading/evaluation records linked to runs
+| Column | Type | Description |
+|---|---|---|
+| `id` | INTEGER PK | Auto-increment ID |
+| `run_id` | INTEGER FK | References `runs(id)` |
+| `score` | REAL | Evaluation score |
+| `feedback` / `strengths` / `weaknesses` | TEXT | Qualitative assessment |
+| `grading_criteria` | TEXT | Criteria used |
+| `evaluated_at` | TEXT | Timestamp |
+
+**3. `reports`** — Aggregated benchmark summary reports
+| Column | Type | Description |
+|---|---|---|
+| `id` | INTEGER PK | Auto-increment ID |
+| `benchmark_name` | TEXT | Name of the benchmark |
+| `model` | TEXT | Model evaluated |
+| `total_questions` / `completed` / `failed` | INTEGER | Question counts |
+| `avg_score` | REAL | Average score |
+| `total_duration_ms` | REAL | Total benchmark duration |
+| `summary` | TEXT | Report summary text |
+| `created_at` | TEXT | Timestamp |
+
+### What This Database Stores
+This is a **benchmark evaluation results database** for the ModernBench project. It stores:
+- Individual model run outputs and scores across different questions/categories
+- Detailed performance metrics (token counts, throughput, latency)
+- Grading evaluations with qualitative feedback (strengths/weaknesses)
+- Aggregated reports summarizing benchmark results per model
+
+The `runs` → `evaluations` relationship is one-to-many via the `run_id` foreign key.
+
+--- STDERR ---
+INFO  2026-05-25T20:58:48 +148ms service=default version=1.15.10 args=["run","Examine the SQLite database in test.db. Describe the schema, list all tables and their columns, and explain what kind of data this database appears to store. Use the SQLite MCP tool to query the database.","--print-logs","--log-level","INFO","--model","DragonCave/qwen3.6-27b"] process_role=worker run_id=198b2273-fbc0-4a8b-a615-087b61a7482a opencode
+INFO  2026-05-25T20:58:48 +22ms service=file init
+INFO  2026-05-25T20:58:48 +32ms service=db path=/home/xraan/.local/share/opencode/opencode.db opening database
+INFO  2026-05-25T20:58:48 +8ms service=db count=20 mode=bundled applying migrations
+INFO  2026-05-25T20:58:48 +75ms service=default directory=/tmp/modernbench creating instance
+INFO  2026-05-25T20:58:48 +1ms service=project directory=/tmp/modernbench fromDirectory
+INFO  2026-05-25T20:58:48 +7ms service=default directory=/tmp/modernbench bootstrapping
+INFO  2026-05-25T20:58:48 +9ms service=config path=/home/xraan/.config/opencode/config.json loading
+INFO  2026-05-25T20:58:48 +1ms service=config path=/home/xraan/.config/opencode/opencode.json loading
+INFO  2026-05-25T20:58:48 +3ms service=config path=/home/xraan/.config/opencode/opencode.jsonc loading
+INFO  2026-05-25T20:58:48 +10ms service=config path=/home/xraan/.opencode/opencode.json loading
+INFO  2026-05-25T20:58:48 +0ms service=config path=/home/xraan/.opencode/opencode.jsonc loading
+INFO  2026-05-25T20:58:48 +4ms service=plugin name=EG loading internal plugin
+INFO  2026-05-25T20:58:48 +0ms service=plugin name=kG loading internal plugin
+INFO  2026-05-25T20:58:48 +1ms service=plugin name=hH loading internal plugin
+INFO  2026-05-25T20:58:48 +0ms service=plugin name=Y7 loading internal plugin
+INFO  2026-05-25T20:58:48 +0ms service=plugin name=lH loading internal plugin
+INFO  2026-05-25T20:58:48 +0ms service=plugin name=cH loading internal plugin
+INFO  2026-05-25T20:58:48 +0ms service=plugin name=dH loading internal plugin
+INFO  2026-05-25T20:58:48 +0ms service=plugin name=aH loading internal plugin
+INFO  2026-05-25T20:58:48 +0ms service=plugin name=XM loading internal plugin
+INFO  2026-05-25T20:58:48 +0ms service=bus type=* subscribing
+INFO  2026-05-25T20:58:48 +1ms service=lsp all LSPs are disabled
+INFO  2026-05-25T20:58:48 +0ms service=bus type=session.updated subscribing
+INFO  2026-05-25T20:58:48 +0ms service=bus type=message.updated subscribing
+INFO  2026-05-25T20:58:48 +1ms service=bus type=message.part.updated subscribing
+INFO  2026-05-25T20:58:48 +0ms service=bus type=session.diff subscribing
+INFO  2026-05-25T20:58:48 +0ms service=bus type=session.deleted subscribing
+INFO  2026-05-25T20:58:48 +0ms service=format all formatters are disabled
+INFO  2026-05-25T20:58:48 +0ms service=format init
+INFO  2026-05-25T20:58:48 +0ms service=file.watcher directory=/tmp/modernbench init
+INFO  2026-05-25T20:58:48 +1ms service=file.watcher directory=/tmp/modernbench platform=linux backend=inotify watcher backend
+INFO  2026-05-25T20:58:48 +1ms service=bus type=command.executed subscribing
+INFO  2026-05-25T20:58:48 +23ms service=default directory=/home/xraan/projects/ModernBench creating instance
+INFO  2026-05-25T20:58:48 +0ms service=project directory=/home/xraan/projects/ModernBench fromDirectory
+INFO  2026-05-25T20:58:48 +24ms service=default directory=/home/xraan/projects/ModernBench bootstrapping
+INFO  2026-05-25T20:58:48 +2ms service=config path=/home/xraan/.opencode/opencode.json loading
+INFO  2026-05-25T20:58:48 +1ms service=config path=/home/xraan/.opencode/opencode.jsonc loading
+INFO  2026-05-25T20:58:48 +3ms service=plugin name=EG loading internal plugin
+INFO  2026-05-25T20:58:48 +0ms service=plugin name=kG loading internal plugin
+INFO  2026-05-25T20:58:48 +0ms service=plugin name=hH loading internal plugin
+INFO  2026-05-25T20:58:48 +0ms service=plugin name=Y7 loading internal plugin
+INFO  2026-05-25T20:58:48 +0ms service=plugin name=lH loading internal plugin
+INFO  2026-05-25T20:58:48 +0ms service=plugin name=cH loading internal plugin
+INFO  2026-05-25T20:58:48 +0ms service=plugin name=dH loading internal plugin
+INFO  2026-05-25T20:58:48 +0ms service=plugin name=aH loading internal plugin
+INFO  2026-05-25T20:58:48 +0ms service=plugin name=XM loading internal plugin
+INFO  2026-05-25T20:58:48 +0ms service=bus type=* subscribing
+INFO  2026-05-25T20:58:48 +0ms service=lsp all LSPs are disabled
+INFO  2026-05-25T20:58:48 +0ms service=bus type=session.updated subscribing
+INFO  2026-05-25T20:58:48 +0ms service=bus type=message.updated subscribing
+INFO  2026-05-25T20:58:48 +0ms service=bus type=message.part.updated subscribing
+INFO  2026-05-25T20:58:48 +1ms service=bus type=session.diff subscribing
+INFO  2026-05-25T20:58:48 +0ms service=bus type=session.deleted subscribing
+INFO  2026-05-25T20:58:48 +0ms service=format all formatters are disabled
+INFO  2026-05-25T20:58:48 +0ms service=format init
+INFO  2026-05-25T20:58:48 +0ms service=file.watcher directory=/home/xraan/projects/ModernBench init
+INFO  2026-05-25T20:58:48 +0ms service=file.watcher directory=/home/xraan/projects/ModernBench platform=linux backend=inotify watcher backend
+INFO  2026-05-25T20:58:48 +1ms service=bus type=command.executed subscribing
+INFO  2026-05-25T20:58:48 +10ms service=session id=ses_19f111f4cffeJDm89ogz2r11l3 slug=jolly-squid version=1.15.10 projectID=global directory=/home/xraan/projects/ModernBench path= title=New session - 2026-05-25T20:58:48.371Z permission=[{"permission":"question","pattern":"*","action":"deny"},{"permission":"plan_enter","pattern":"*","action":"deny"},{"permission":"plan_exit","pattern":"*","action":"deny"}] cost=0 tokens={"input":0,"output":0,"reasoning":0,"cache":{"read":0,"write":0}} time={"created":1779742728371,"updated":1779742728371} created
+INFO  2026-05-25T20:58:48 +2ms service=bus type=session.created publishing
+INFO  2026-05-25T20:58:48 +1ms service=bus type=session.updated publishing
+INFO  2026-05-25T20:58:48 +6ms service=bus type=* subscribing
+INFO  2026-05-25T20:58:48 +0ms service=server event connected
+INFO  2026-05-25T20:58:48 +22ms service=vcs branch=master initialized
+INFO  2026-05-25T20:58:48 +0ms service=bus type=file.watcher.updated subscribing
+INFO  2026-05-25T20:58:48 +4ms service=bus type=session.next.agent.switched publishing
+INFO  2026-05-25T20:58:48 +2ms service=bus type=session.next.model.switched publishing
+INFO  2026-05-25T20:58:48 +2ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:58:48 +2ms service=provider status=started state
+INFO  2026-05-25T20:58:48 +1ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:58:48 +2ms service=bus type=session.updated publishing
+INFO  2026-05-25T20:58:48 +51ms service=provider init
+INFO  2026-05-25T20:58:48 +3ms service=bus type=session.status publishing
+INFO  2026-05-25T20:58:48 +0ms service=session.prompt session.id=ses_19f111f4cffeJDm89ogz2r11l3 step=0 loop
+INFO  2026-05-25T20:58:48 +18ms service=provider providerID=huggingface found
+INFO  2026-05-25T20:58:48 +0ms service=provider providerID=opencode found
+INFO  2026-05-25T20:58:48 +0ms service=provider providerID=openrouter found
+INFO  2026-05-25T20:58:48 +0ms service=provider providerID=DragonForce found
+INFO  2026-05-25T20:58:48 +0ms service=provider providerID=DragonCave found
+INFO  2026-05-25T20:58:48 +0ms service=provider status=completed duration=75 state
+INFO  2026-05-25T20:58:48 +2ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:58:48 +2ms service=llm providerID=DragonCave modelID=qwen3.6-27b session.id=ses_19f111f4cffeJDm89ogz2r11l3 small=true agent=title mode=primary stream
+INFO  2026-05-25T20:58:48 +0ms service=provider status=started providerID=DragonCave getSDK
+INFO  2026-05-25T20:58:48 +0ms service=provider providerID=DragonCave pkg=@ai-sdk/openai-compatible using bundled provider
+[0m
+> build · qwen3.6-27b
+[0m
+INFO  2026-05-25T20:58:48 +2ms service=provider status=completed duration=2 providerID=DragonCave getSDK
+INFO  2026-05-25T20:58:48 +1ms service=default llm.runtime=ai-sdk llm.provider=DragonCave llm.model=qwen3.6-27b llm runtime selected
+INFO  2026-05-25T20:58:48 +19ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T20:58:48 +2ms service=session.tools status=started resolveTools
+INFO  2026-05-25T20:58:48 +2ms service=shell-tool shell=/bin/bash shell tool using shell
+INFO  2026-05-25T20:58:48 +0ms service=tool.registry status=started invalid
+INFO  2026-05-25T20:58:48 +0ms service=tool.registry status=completed duration=0 invalid
+INFO  2026-05-25T20:58:48 +0ms service=tool.registry status=started question
+INFO  2026-05-25T20:58:48 +0ms service=tool.registry status=completed duration=0 question
+INFO  2026-05-25T20:58:48 +0ms service=tool.registry status=started bash
+INFO  2026-05-25T20:58:48 +0ms service=tool.registry status=completed duration=0 bash
+INFO  2026-05-25T20:58:48 +0ms service=tool.registry status=started read
+INFO  2026-05-25T20:58:48 +0ms service=tool.registry status=completed duration=0 read
+INFO  2026-05-25T20:58:48 +0ms service=tool.registry status=started glob
+INFO  2026-05-25T20:58:48 +0ms service=tool.registry status=completed duration=0 glob
+INFO  2026-05-25T20:58:48 +0ms service=tool.registry status=started grep
+INFO  2026-05-25T20:58:48 +0ms service=tool.registry status=completed duration=0 grep
+INFO  2026-05-25T20:58:48 +0ms service=tool.registry status=started edit
+INFO  2026-05-25T20:58:48 +0ms service=tool.registry status=completed duration=0 edit
+INFO  2026-05-25T20:58:48 +0ms service=tool.registry status=started write
+INFO  2026-05-25T20:58:48 +0ms service=tool.registry status=completed duration=0 write
+INFO  2026-05-25T20:58:48 +0ms service=tool.registry status=started task
+INFO  2026-05-25T20:58:48 +1ms service=tool.registry status=completed duration=1 task
+INFO  2026-05-25T20:58:48 +0ms service=tool.registry status=started webfetch
+INFO  2026-05-25T20:58:48 +0ms service=tool.registry status=completed duration=0 webfetch
+INFO  2026-05-25T20:58:48 +0ms service=tool.registry status=started todowrite
+INFO  2026-05-25T20:58:48 +0ms service=tool.registry status=completed duration=0 todowrite
+INFO  2026-05-25T20:58:48 +0ms service=tool.registry status=started skill
+INFO  2026-05-25T20:58:48 +0ms service=skill count=1 init
+INFO  2026-05-25T20:58:48 +1ms service=tool.registry status=completed duration=1 skill
+INFO  2026-05-25T20:58:48 +1ms service=mcp key=filesystem type=local found
+INFO  2026-05-25T20:58:48 +3ms service=mcp key=gh_grep type=remote found
+INFO  2026-05-25T20:58:48 +1ms service=mcp key=fetch type=local found
+INFO  2026-05-25T20:58:48 +1ms service=mcp key=searxng type=local found
+INFO  2026-05-25T20:58:48 +1ms service=mcp key=sqlite type=local found
+INFO  2026-05-25T20:58:48 +264ms service=mcp key=searxng toolCount=2 create() successfully created client
+INFO  2026-05-25T20:58:48 +17ms service=mcp key=fetch toolCount=1 create() successfully created client
+INFO  2026-05-25T20:58:48 +124ms service=mcp key=gh_grep transport=StreamableHTTP connected
+INFO  2026-05-25T20:58:49 +202ms service=mcp key=gh_grep toolCount=1 create() successfully created client
+INFO  2026-05-25T20:58:49 +67ms service=mcp key=sqlite toolCount=8 create() successfully created client
+INFO  2026-05-25T20:58:49 +200ms service=mcp key=filesystem mcp stderr: Secure MCP Filesystem Server running on stdio
+
+INFO  2026-05-25T20:58:49 +6ms service=mcp key=filesystem mcp stderr: Client does not support MCP Roots, using allowed directories set from server args: [ '/home/xraan/SourceGym/src' ]
+
+INFO  2026-05-25T20:58:49 +25ms service=mcp key=filesystem toolCount=14 create() successfully created client
+INFO  2026-05-25T20:58:49 +1ms service=session.tools status=completed duration=917 resolveTools
+INFO  2026-05-25T20:58:49 +12ms service=bus type=session.updated publishing
+INFO  2026-05-25T20:58:49 +12ms service=bus type=session.diff publishing
+INFO  2026-05-25T20:58:49 +3ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:58:49 +0ms service=session.processor session.id=ses_19f111f4cffeJDm89ogz2r11l3 messageID=msg_e60eee128001UwvtSLSF5eY3ui process
+INFO  2026-05-25T20:58:49 +1ms service=bus type=session.status publishing
+INFO  2026-05-25T20:58:49 +1ms service=llm providerID=DragonCave modelID=qwen3.6-27b session.id=ses_19f111f4cffeJDm89ogz2r11l3 small=false agent=build mode=primary stream
+INFO  2026-05-25T20:58:49 +8ms service=default llm.runtime=ai-sdk llm.provider=DragonCave llm.model=qwen3.6-27b llm runtime selected
+INFO  2026-05-25T20:58:50 +857ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:58:50 +3ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:58:50 +0ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:50 +100ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:50 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:50 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:50 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:50 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:50 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:51 +111ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:51 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:51 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:51 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:51 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:51 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:51 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:51 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:52 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:52 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:52 +238ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:58:52 +3ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:58:52 +0ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:52 +225ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:58:52 +229ms service=permission permission=sqlite_db_info pattern=* action={"permission":"*","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:58:52 +6ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:58:52 +12ms service=bus type=message.part.updated publishing
+[0m⚙ [0msqlite_db_info Unknown
+INFO  2026-05-25T20:58:53 +205ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:58:53 +228ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:58:53 +8ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:58:53 +6ms service=bus type=message.part.updated publishing
+[0m
+[0m✗ [0mInvalid Tool
+The arguments provided to the tool are invalid: Invalid input for tool sqlite_list_tables: JSON parsing failed: Text: {.
+Error message: JSON Parse error: Expected '}'
+[0m
+INFO  2026-05-25T20:58:53 +13ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T20:58:53 +4ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:58:53 +2ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:58:53 +20ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:58:53 +0ms service=bus type=session.status publishing
+INFO  2026-05-25T20:58:53 +1ms service=session.prompt session.id=ses_19f111f4cffeJDm89ogz2r11l3 step=1 loop
+INFO  2026-05-25T20:58:53 +4ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:58:53 +18ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T20:58:53 +0ms service=session.tools status=started resolveTools
+INFO  2026-05-25T20:58:53 +0ms service=tool.registry status=started invalid
+INFO  2026-05-25T20:58:53 +0ms service=tool.registry status=completed duration=0 invalid
+INFO  2026-05-25T20:58:53 +0ms service=tool.registry status=started question
+INFO  2026-05-25T20:58:53 +0ms service=tool.registry status=completed duration=0 question
+INFO  2026-05-25T20:58:53 +0ms service=tool.registry status=started bash
+INFO  2026-05-25T20:58:53 +0ms service=tool.registry status=completed duration=0 bash
+INFO  2026-05-25T20:58:53 +1ms service=tool.registry status=started read
+INFO  2026-05-25T20:58:53 +0ms service=tool.registry status=completed duration=0 read
+INFO  2026-05-25T20:58:53 +0ms service=tool.registry status=started glob
+INFO  2026-05-25T20:58:53 +0ms service=tool.registry status=completed duration=0 glob
+INFO  2026-05-25T20:58:53 +0ms service=tool.registry status=started grep
+INFO  2026-05-25T20:58:53 +0ms service=tool.registry status=completed duration=0 grep
+INFO  2026-05-25T20:58:53 +0ms service=tool.registry status=started edit
+INFO  2026-05-25T20:58:53 +0ms service=tool.registry status=completed duration=0 edit
+INFO  2026-05-25T20:58:53 +0ms service=tool.registry status=started write
+INFO  2026-05-25T20:58:53 +0ms service=tool.registry status=completed duration=0 write
+INFO  2026-05-25T20:58:53 +0ms service=tool.registry status=started task
+INFO  2026-05-25T20:58:53 +0ms service=tool.registry status=completed duration=0 task
+INFO  2026-05-25T20:58:53 +0ms service=tool.registry status=started webfetch
+INFO  2026-05-25T20:58:53 +1ms service=tool.registry status=completed duration=1 webfetch
+INFO  2026-05-25T20:58:53 +0ms service=tool.registry status=started todowrite
+INFO  2026-05-25T20:58:53 +0ms service=tool.registry status=completed duration=0 todowrite
+INFO  2026-05-25T20:58:53 +0ms service=tool.registry status=started skill
+INFO  2026-05-25T20:58:53 +0ms service=tool.registry status=completed duration=0 skill
+INFO  2026-05-25T20:58:53 +1ms service=session.tools status=completed duration=3 resolveTools
+INFO  2026-05-25T20:58:53 +11ms service=session.processor session.id=ses_19f111f4cffeJDm89ogz2r11l3 messageID=msg_e60eef4220011SoHrdftregcp6 process
+INFO  2026-05-25T20:58:53 +0ms service=bus type=session.status publishing
+INFO  2026-05-25T20:58:53 +1ms service=llm providerID=DragonCave modelID=qwen3.6-27b session.id=ses_19f111f4cffeJDm89ogz2r11l3 small=false agent=build mode=primary stream
+INFO  2026-05-25T20:58:53 +1ms service=default llm.runtime=ai-sdk llm.provider=DragonCave llm.model=qwen3.6-27b llm runtime selected
+INFO  2026-05-25T20:58:53 +18ms service=bus type=session.updated publishing
+INFO  2026-05-25T20:58:53 +2ms service=bus type=session.diff publishing
+INFO  2026-05-25T20:58:53 +9ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:58:54 +1110ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:58:54 +1ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:58:54 +0ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:54 +107ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:54 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:54 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:54 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:55 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:55 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:55 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:55 +112ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:55 +117ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:55 +232ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:58:55 +2ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:58:55 +0ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:55 +110ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:55 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:56 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:56 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:56 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:56 +112ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:56 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:56 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:56 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:56 +133ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:57 +93ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:57 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:57 +112ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:57 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:57 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:57 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:57 +116ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:57 +119ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:58:58 +230ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:58:58 +570ms service=permission permission=glob pattern=**/test.db action={"permission":"glob","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:58:58 +8ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:58:58 +4ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:58:58 +14ms service=bus type=message.part.updated publishing
+[0m✱ [0mGlob "**/test.db"[90m 3 matches[0m
+INFO  2026-05-25T20:58:58 +19ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T20:58:58 +3ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:58:58 +1ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:58:58 +17ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:58:58 +0ms service=bus type=session.status publishing
+INFO  2026-05-25T20:58:58 +1ms service=session.prompt session.id=ses_19f111f4cffeJDm89ogz2r11l3 step=2 loop
+INFO  2026-05-25T20:58:58 +4ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:58:58 +25ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T20:58:58 +1ms service=session.tools status=started resolveTools
+INFO  2026-05-25T20:58:58 +0ms service=tool.registry status=started invalid
+INFO  2026-05-25T20:58:58 +0ms service=tool.registry status=completed duration=0 invalid
+INFO  2026-05-25T20:58:58 +0ms service=tool.registry status=started question
+INFO  2026-05-25T20:58:58 +0ms service=tool.registry status=completed duration=0 question
+INFO  2026-05-25T20:58:58 +0ms service=tool.registry status=started bash
+INFO  2026-05-25T20:58:58 +0ms service=tool.registry status=completed duration=0 bash
+INFO  2026-05-25T20:58:58 +0ms service=tool.registry status=started read
+INFO  2026-05-25T20:58:58 +0ms service=tool.registry status=completed duration=0 read
+INFO  2026-05-25T20:58:58 +1ms service=tool.registry status=started glob
+INFO  2026-05-25T20:58:58 +0ms service=tool.registry status=completed duration=0 glob
+INFO  2026-05-25T20:58:58 +0ms service=tool.registry status=started grep
+INFO  2026-05-25T20:58:58 +0ms service=tool.registry status=completed duration=0 grep
+INFO  2026-05-25T20:58:58 +0ms service=tool.registry status=started edit
+INFO  2026-05-25T20:58:58 +0ms service=tool.registry status=completed duration=0 edit
+INFO  2026-05-25T20:58:58 +0ms service=tool.registry status=started write
+INFO  2026-05-25T20:58:58 +0ms service=tool.registry status=completed duration=0 write
+INFO  2026-05-25T20:58:58 +0ms service=tool.registry status=started task
+INFO  2026-05-25T20:58:58 +1ms service=tool.registry status=completed duration=1 task
+INFO  2026-05-25T20:58:58 +0ms service=tool.registry status=started webfetch
+INFO  2026-05-25T20:58:58 +0ms service=tool.registry status=completed duration=0 webfetch
+INFO  2026-05-25T20:58:58 +0ms service=tool.registry status=started todowrite
+INFO  2026-05-25T20:58:58 +0ms service=tool.registry status=completed duration=0 todowrite
+INFO  2026-05-25T20:58:58 +0ms service=tool.registry status=started skill
+INFO  2026-05-25T20:58:58 +0ms service=tool.registry status=completed duration=0 skill
+INFO  2026-05-25T20:58:58 +1ms service=session.tools status=completed duration=3 resolveTools
+INFO  2026-05-25T20:58:58 +3ms service=session.processor session.id=ses_19f111f4cffeJDm89ogz2r11l3 messageID=msg_e60ef0909001OREkXT62dMn2rG process
+INFO  2026-05-25T20:58:58 +1ms service=bus type=session.status publishing
+INFO  2026-05-25T20:58:58 +0ms service=llm providerID=DragonCave modelID=qwen3.6-27b session.id=ses_19f111f4cffeJDm89ogz2r11l3 small=false agent=build mode=primary stream
+INFO  2026-05-25T20:58:58 +2ms service=default llm.runtime=ai-sdk llm.provider=DragonCave llm.model=qwen3.6-27b llm runtime selected
+INFO  2026-05-25T20:58:58 +17ms service=bus type=session.updated publishing
+INFO  2026-05-25T20:58:58 +1ms service=bus type=session.diff publishing
+INFO  2026-05-25T20:58:58 +5ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:59:00 +1312ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:00 +1ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:00 +1ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:00 +104ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:00 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:00 +112ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:00 +112ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:00 +112ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:00 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:00 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:00 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:01 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:01 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:01 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:01 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:01 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:01 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:01 +111ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:01 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:01 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:02 +120ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:02 +117ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:02 +113ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:02 +2ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:02 +0ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:02 +110ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:02 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:02 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:02 +117ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:02 +111ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:03 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:03 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:03 +120ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:03 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:03 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:03 +112ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:03 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:03 +111ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:03 +118ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:04 +230ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:05 +1617ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:05 +33ms service=permission permission=bash pattern=sqlite3 /home/xraan/projects/ModernBench/runs/coding-output/test.db ".tables" action={"permission":"bash","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:59:05 +5ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:05 +16ms service=bus type=message.part.updated publishing
+[0m
+[0m$ [0msqlite3 /home/xraan/projects/ModernBench/runs/coding-output/test.db ".tables"
+(no output)
+[0m
+INFO  2026-05-25T20:59:06 +167ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:07 +1736ms service=permission permission=bash pattern=sqlite3 /home/xraan/projects/ModernBench/runs/coding-output/test.db ".schema" action={"permission":"bash","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:59:07 +3ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:07 +4ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:07 +9ms service=bus type=message.part.updated publishing
+[0m$ [0msqlite3 /home/xraan/projects/ModernBench/runs/coding-output/test.db ".schema"
+(no output)
+[0m
+INFO  2026-05-25T20:59:08 +326ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:10 +1955ms service=permission permission=bash pattern=sqlite3 /home/xraan/projects/ModernBench/runs/coding-output/test.db "SELECT count(*) FROM sqlite_master WHERE type='table';" action={"permission":"bash","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:59:10 +3ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:10 +4ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:10 +5ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:10 +3ms service=bus type=message.part.updated publishing
+[0m$ [0msqlite3 /home/xraan/projects/ModernBench/runs/coding-output/test.db "SELECT count(*) FROM sqlite_master WHERE type='table';"
+0
+[0m
+INFO  2026-05-25T20:59:10 +97ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:10 +8ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T20:59:10 +2ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:10 +0ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:59:10 +8ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:59:10 +0ms service=bus type=session.status publishing
+INFO  2026-05-25T20:59:10 +0ms service=session.prompt session.id=ses_19f111f4cffeJDm89ogz2r11l3 step=3 loop
+INFO  2026-05-25T20:59:10 +2ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:59:10 +14ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T20:59:10 +1ms service=session.tools status=started resolveTools
+INFO  2026-05-25T20:59:10 +0ms service=tool.registry status=started invalid
+INFO  2026-05-25T20:59:10 +0ms service=tool.registry status=completed duration=0 invalid
+INFO  2026-05-25T20:59:10 +0ms service=tool.registry status=started question
+INFO  2026-05-25T20:59:10 +0ms service=tool.registry status=completed duration=0 question
+INFO  2026-05-25T20:59:10 +0ms service=tool.registry status=started bash
+INFO  2026-05-25T20:59:10 +0ms service=tool.registry status=completed duration=0 bash
+INFO  2026-05-25T20:59:10 +0ms service=tool.registry status=started read
+INFO  2026-05-25T20:59:10 +1ms service=tool.registry status=completed duration=1 read
+INFO  2026-05-25T20:59:10 +0ms service=tool.registry status=started glob
+INFO  2026-05-25T20:59:10 +0ms service=tool.registry status=completed duration=0 glob
+INFO  2026-05-25T20:59:10 +0ms service=tool.registry status=started grep
+INFO  2026-05-25T20:59:10 +0ms service=tool.registry status=completed duration=0 grep
+INFO  2026-05-25T20:59:10 +0ms service=tool.registry status=started edit
+INFO  2026-05-25T20:59:10 +0ms service=tool.registry status=completed duration=0 edit
+INFO  2026-05-25T20:59:10 +0ms service=tool.registry status=started write
+INFO  2026-05-25T20:59:10 +0ms service=tool.registry status=completed duration=0 write
+INFO  2026-05-25T20:59:10 +0ms service=tool.registry status=started task
+INFO  2026-05-25T20:59:10 +0ms service=tool.registry status=completed duration=0 task
+INFO  2026-05-25T20:59:10 +0ms service=tool.registry status=started webfetch
+INFO  2026-05-25T20:59:10 +0ms service=tool.registry status=completed duration=0 webfetch
+INFO  2026-05-25T20:59:10 +0ms service=tool.registry status=started todowrite
+INFO  2026-05-25T20:59:10 +0ms service=tool.registry status=completed duration=0 todowrite
+INFO  2026-05-25T20:59:10 +1ms service=tool.registry status=started skill
+INFO  2026-05-25T20:59:10 +0ms service=tool.registry status=completed duration=0 skill
+INFO  2026-05-25T20:59:10 +0ms service=session.tools status=completed duration=2 resolveTools
+INFO  2026-05-25T20:59:10 +9ms service=session.processor session.id=ses_19f111f4cffeJDm89ogz2r11l3 messageID=msg_e60ef35df001cUT2gaREjPc0bi process
+INFO  2026-05-25T20:59:10 +0ms service=bus type=session.status publishing
+INFO  2026-05-25T20:59:10 +1ms service=llm providerID=DragonCave modelID=qwen3.6-27b session.id=ses_19f111f4cffeJDm89ogz2r11l3 small=false agent=build mode=primary stream
+INFO  2026-05-25T20:59:10 +2ms service=default llm.runtime=ai-sdk llm.provider=DragonCave llm.model=qwen3.6-27b llm runtime selected
+INFO  2026-05-25T20:59:10 +16ms service=bus type=session.updated publishing
+INFO  2026-05-25T20:59:10 +1ms service=bus type=session.diff publishing
+INFO  2026-05-25T20:59:10 +5ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:59:11 +1519ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:11 +1ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:11 +1ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:11 +104ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:11 +121ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:12 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:12 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:12 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:12 +115ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:12 +1ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:12 +1ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:12 +110ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:12 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:12 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:12 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:13 +235ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:17 +4003ms service=permission permission=bash pattern=sqlite3 /home/xraan/projects/ModernBench/runs/mistral-small4_20260525_222646/coding-output/test.db ".tables" action={"permission":"bash","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:59:17 +0ms service=permission permission=bash pattern=echo "---SCHEMA---" action={"permission":"bash","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:59:17 +0ms service=permission permission=bash pattern=sqlite3 /home/xraan/projects/ModernBench/runs/mistral-small4_20260525_222646/coding-output/test.db ".schema" action={"permission":"bash","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:59:17 +1ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:17 +2ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:17 +7ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:17 +5ms service=bus type=message.part.updated publishing
+[0m$ [0msqlite3 /home/xraan/projects/ModernBench/runs/mistral-small4_20260525_222646/coding-output/test.db ".tables" && echo "---SCHEMA---" && sqlite3 /home/xraan/projects/ModernBench/runs/mistral-small4_20260525_222646/coding-output/test.db ".schema"
+---SCHEMA---
+[0m
+INFO  2026-05-25T20:59:17 +335ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:21 +3898ms service=permission permission=bash pattern=sqlite3 /home/xraan/projects/ModernBench/runs/qwen3.6-27b_20260525_212745/coding-output/test.db ".tables" action={"permission":"bash","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:59:21 +0ms service=permission permission=bash pattern=echo "---SCHEMA---" action={"permission":"bash","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:59:21 +0ms service=permission permission=bash pattern=sqlite3 /home/xraan/projects/ModernBench/runs/qwen3.6-27b_20260525_212745/coding-output/test.db ".schema" action={"permission":"bash","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:59:21 +2ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:21 +4ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:21 +6ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:21 +3ms service=bus type=message.part.updated publishing
+[0m$ [0msqlite3 /home/xraan/projects/ModernBench/runs/qwen3.6-27b_20260525_212745/coding-output/test.db ".tables" && echo "---SCHEMA---" && sqlite3 /home/xraan/projects/ModernBench/runs/qwen3.6-27b_20260525_212745/coding-output/test.db ".schema"
+---SCHEMA---
+[0m
+INFO  2026-05-25T20:59:21 +97ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:21 +6ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T20:59:21 +1ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:21 +0ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:59:21 +6ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:59:21 +0ms service=bus type=session.status publishing
+INFO  2026-05-25T20:59:21 +0ms service=session.prompt session.id=ses_19f111f4cffeJDm89ogz2r11l3 step=4 loop
+INFO  2026-05-25T20:59:21 +2ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:59:21 +12ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T20:59:21 +1ms service=session.tools status=started resolveTools
+INFO  2026-05-25T20:59:21 +0ms service=tool.registry status=started invalid
+INFO  2026-05-25T20:59:21 +0ms service=tool.registry status=completed duration=0 invalid
+INFO  2026-05-25T20:59:21 +0ms service=tool.registry status=started question
+INFO  2026-05-25T20:59:21 +0ms service=tool.registry status=completed duration=0 question
+INFO  2026-05-25T20:59:21 +0ms service=tool.registry status=started bash
+INFO  2026-05-25T20:59:21 +0ms service=tool.registry status=completed duration=0 bash
+INFO  2026-05-25T20:59:21 +0ms service=tool.registry status=started read
+INFO  2026-05-25T20:59:21 +0ms service=tool.registry status=completed duration=0 read
+INFO  2026-05-25T20:59:21 +0ms service=tool.registry status=started glob
+INFO  2026-05-25T20:59:21 +0ms service=tool.registry status=completed duration=0 glob
+INFO  2026-05-25T20:59:21 +0ms service=tool.registry status=started grep
+INFO  2026-05-25T20:59:21 +0ms service=tool.registry status=completed duration=0 grep
+INFO  2026-05-25T20:59:21 +1ms service=tool.registry status=started edit
+INFO  2026-05-25T20:59:21 +0ms service=tool.registry status=completed duration=0 edit
+INFO  2026-05-25T20:59:21 +0ms service=tool.registry status=started write
+INFO  2026-05-25T20:59:21 +0ms service=tool.registry status=completed duration=0 write
+INFO  2026-05-25T20:59:21 +0ms service=tool.registry status=started task
+INFO  2026-05-25T20:59:21 +0ms service=tool.registry status=completed duration=0 task
+INFO  2026-05-25T20:59:21 +0ms service=tool.registry status=started webfetch
+INFO  2026-05-25T20:59:21 +0ms service=tool.registry status=completed duration=0 webfetch
+INFO  2026-05-25T20:59:21 +0ms service=tool.registry status=started todowrite
+INFO  2026-05-25T20:59:21 +0ms service=tool.registry status=completed duration=0 todowrite
+INFO  2026-05-25T20:59:21 +0ms service=tool.registry status=started skill
+INFO  2026-05-25T20:59:21 +0ms service=tool.registry status=completed duration=0 skill
+INFO  2026-05-25T20:59:21 +1ms service=session.tools status=completed duration=2 resolveTools
+INFO  2026-05-25T20:59:21 +3ms service=session.processor session.id=ses_19f111f4cffeJDm89ogz2r11l3 messageID=msg_e60ef6217001d7mCii0UxVXds5 process
+INFO  2026-05-25T20:59:21 +0ms service=bus type=session.status publishing
+INFO  2026-05-25T20:59:21 +1ms service=llm providerID=DragonCave modelID=qwen3.6-27b session.id=ses_19f111f4cffeJDm89ogz2r11l3 small=false agent=build mode=primary stream
+INFO  2026-05-25T20:59:21 +2ms service=default llm.runtime=ai-sdk llm.provider=DragonCave llm.model=qwen3.6-27b llm runtime selected
+INFO  2026-05-25T20:59:21 +8ms service=bus type=session.updated publishing
+INFO  2026-05-25T20:59:21 +10ms service=bus type=session.diff publishing
+INFO  2026-05-25T20:59:21 +6ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:59:23 +1900ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:23 +2ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:23 +0ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:23 +103ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:23 +112ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:23 +112ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:23 +125ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:24 +107ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:24 +116ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:24 +112ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:24 +117ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:24 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:24 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:24 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:24 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:24 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:25 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:25 +121ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:25 +112ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:25 +112ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:25 +118ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:25 +3ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:25 +0ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:25 +107ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:25 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:25 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:25 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:26 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:26 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:26 +117ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:26 +115ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:30 +3926ms service=permission permission=bash pattern=ls -la /home/xraan/projects/ModernBench/runs/coding-output/test.db /home/xraan/projects/ModernBench/runs/mistral-small4_20260525_222646/coding-output/test.db /home/xraan/projects/ModernBench/runs/qwen3.6-27b_20260525_212745/coding-output/test.db action={"permission":"bash","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:59:30 +3ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:30 +5ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:30 +7ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:30 +6ms service=bus type=message.part.updated publishing
+[0m$ [0mls -la /home/xraan/projects/ModernBench/runs/coding-output/test.db /home/xraan/projects/ModernBench/runs/mistral-small4_20260525_222646/coding-output/test.db /home/xraan/projects/ModernBench/runs/qwen3.6-27b_20260525_212745/coding-output/test.db
+-rw-r--r-- 1 xraan xraan 0 May 25 20:20 /home/xraan/projects/ModernBench/runs/coding-output/test.db
+-rw-r--r-- 1 xraan xraan 0 May 25 22:37 /home/xraan/projects/ModernBench/runs/mistral-small4_20260525_222646/coding-output/test.db
+-rw-r--r-- 1 xraan xraan 0 May 25 20:20 /home/xraan/projects/ModernBench/runs/qwen3.6-27b_20260525_212745/coding-output/test.db
+[0m
+INFO  2026-05-25T20:59:30 +214ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:32 +1834ms service=permission permission=bash pattern=ls -la /home/xraan/projects/ModernBench/test.db 2>/dev/null action={"permission":"bash","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:59:32 +0ms service=permission permission=bash pattern=echo "No test.db in project root" action={"permission":"bash","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:59:32 +2ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:32 +2ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:32 +6ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:32 +2ms service=bus type=message.part.updated publishing
+[0m$ [0mls -la /home/xraan/projects/ModernBench/test.db 2>/dev/null || echo "No test.db in project root"
+No test.db in project root
+[0m
+INFO  2026-05-25T20:59:32 +101ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:32 +7ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T20:59:32 +1ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:32 +1ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:59:32 +6ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:59:32 +0ms service=bus type=session.status publishing
+INFO  2026-05-25T20:59:32 +0ms service=session.prompt session.id=ses_19f111f4cffeJDm89ogz2r11l3 step=5 loop
+INFO  2026-05-25T20:59:32 +2ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:59:32 +13ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T20:59:32 +0ms service=session.tools status=started resolveTools
+INFO  2026-05-25T20:59:32 +1ms service=tool.registry status=started invalid
+INFO  2026-05-25T20:59:32 +0ms service=tool.registry status=completed duration=0 invalid
+INFO  2026-05-25T20:59:32 +0ms service=tool.registry status=started question
+INFO  2026-05-25T20:59:32 +0ms service=tool.registry status=completed duration=0 question
+INFO  2026-05-25T20:59:32 +0ms service=tool.registry status=started bash
+INFO  2026-05-25T20:59:32 +0ms service=tool.registry status=completed duration=0 bash
+INFO  2026-05-25T20:59:32 +0ms service=tool.registry status=started read
+INFO  2026-05-25T20:59:32 +0ms service=tool.registry status=completed duration=0 read
+INFO  2026-05-25T20:59:32 +0ms service=tool.registry status=started glob
+INFO  2026-05-25T20:59:32 +0ms service=tool.registry status=completed duration=0 glob
+INFO  2026-05-25T20:59:32 +0ms service=tool.registry status=started grep
+INFO  2026-05-25T20:59:32 +0ms service=tool.registry status=completed duration=0 grep
+INFO  2026-05-25T20:59:32 +0ms service=tool.registry status=started edit
+INFO  2026-05-25T20:59:32 +0ms service=tool.registry status=completed duration=0 edit
+INFO  2026-05-25T20:59:32 +0ms service=tool.registry status=started write
+INFO  2026-05-25T20:59:32 +0ms service=tool.registry status=completed duration=0 write
+INFO  2026-05-25T20:59:32 +0ms service=tool.registry status=started task
+INFO  2026-05-25T20:59:32 +0ms service=tool.registry status=completed duration=0 task
+INFO  2026-05-25T20:59:32 +0ms service=tool.registry status=started webfetch
+INFO  2026-05-25T20:59:32 +0ms service=tool.registry status=completed duration=0 webfetch
+INFO  2026-05-25T20:59:32 +0ms service=tool.registry status=started todowrite
+INFO  2026-05-25T20:59:32 +0ms service=tool.registry status=completed duration=0 todowrite
+INFO  2026-05-25T20:59:32 +0ms service=tool.registry status=started skill
+INFO  2026-05-25T20:59:32 +0ms service=tool.registry status=completed duration=0 skill
+INFO  2026-05-25T20:59:32 +0ms service=session.tools status=completed duration=1 resolveTools
+INFO  2026-05-25T20:59:32 +2ms service=session.processor session.id=ses_19f111f4cffeJDm89ogz2r11l3 messageID=msg_e60ef8d3a001Q8h6BFA86qSChA process
+INFO  2026-05-25T20:59:32 +0ms service=bus type=session.status publishing
+INFO  2026-05-25T20:59:32 +0ms service=llm providerID=DragonCave modelID=qwen3.6-27b session.id=ses_19f111f4cffeJDm89ogz2r11l3 small=false agent=build mode=primary stream
+INFO  2026-05-25T20:59:32 +1ms service=default llm.runtime=ai-sdk llm.provider=DragonCave llm.model=qwen3.6-27b llm runtime selected
+INFO  2026-05-25T20:59:32 +12ms service=bus type=session.updated publishing
+INFO  2026-05-25T20:59:32 +1ms service=bus type=session.diff publishing
+INFO  2026-05-25T20:59:32 +3ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:59:34 +2372ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:34 +1ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:34 +0ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:35 +109ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:35 +112ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:35 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:35 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:35 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:35 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:35 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:35 +116ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:35 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:36 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:36 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:36 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:36 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:36 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:36 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:36 +115ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:36 +115ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:36 +1ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:36 +0ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:37 +116ms service=bus type=session.updated publishing
+INFO  2026-05-25T20:59:37 +0ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:37 +117ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:37 +125ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:37 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:37 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:37 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:37 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:37 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:37 +121ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:38 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:38 +132ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:38 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:38 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:38 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:38 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:38 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:38 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:39 +245ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:39 +497ms service=permission permission=glob pattern=**/*.db action={"permission":"glob","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:59:39 +3ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:39 +9ms service=bus type=message.part.updated publishing
+[0m✱ [0mGlob "**/*.db"[90m 4 matches[0m
+INFO  2026-05-25T20:59:40 +355ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:40 +625ms service=permission permission=glob pattern=**/*.sqlite* action={"permission":"glob","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:59:40 +3ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:40 +9ms service=bus type=message.part.updated publishing
+[0m✱ [0mGlob "**/*.sqlite*"[90m 0 matches[0m
+INFO  2026-05-25T20:59:40 +111ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:40 +8ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T20:59:40 +2ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:40 +1ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:59:40 +7ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:59:40 +0ms service=bus type=session.status publishing
+INFO  2026-05-25T20:59:40 +0ms service=session.prompt session.id=ses_19f111f4cffeJDm89ogz2r11l3 step=6 loop
+INFO  2026-05-25T20:59:40 +2ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:59:40 +14ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T20:59:40 +0ms service=session.tools status=started resolveTools
+INFO  2026-05-25T20:59:40 +1ms service=tool.registry status=started invalid
+INFO  2026-05-25T20:59:40 +0ms service=tool.registry status=completed duration=1 invalid
+INFO  2026-05-25T20:59:40 +0ms service=tool.registry status=started question
+INFO  2026-05-25T20:59:40 +0ms service=tool.registry status=completed duration=0 question
+INFO  2026-05-25T20:59:40 +0ms service=tool.registry status=started bash
+INFO  2026-05-25T20:59:40 +0ms service=tool.registry status=completed duration=0 bash
+INFO  2026-05-25T20:59:40 +0ms service=tool.registry status=started read
+INFO  2026-05-25T20:59:40 +0ms service=tool.registry status=completed duration=0 read
+INFO  2026-05-25T20:59:40 +0ms service=tool.registry status=started glob
+INFO  2026-05-25T20:59:40 +0ms service=tool.registry status=completed duration=0 glob
+INFO  2026-05-25T20:59:40 +0ms service=tool.registry status=started grep
+INFO  2026-05-25T20:59:40 +0ms service=tool.registry status=completed duration=0 grep
+INFO  2026-05-25T20:59:40 +0ms service=tool.registry status=started edit
+INFO  2026-05-25T20:59:40 +0ms service=tool.registry status=completed duration=0 edit
+INFO  2026-05-25T20:59:40 +0ms service=tool.registry status=started write
+INFO  2026-05-25T20:59:40 +0ms service=tool.registry status=completed duration=0 write
+INFO  2026-05-25T20:59:40 +0ms service=tool.registry status=started task
+INFO  2026-05-25T20:59:40 +0ms service=tool.registry status=completed duration=0 task
+INFO  2026-05-25T20:59:40 +0ms service=tool.registry status=started webfetch
+INFO  2026-05-25T20:59:40 +0ms service=tool.registry status=completed duration=0 webfetch
+INFO  2026-05-25T20:59:40 +1ms service=tool.registry status=started todowrite
+INFO  2026-05-25T20:59:40 +0ms service=tool.registry status=completed duration=0 todowrite
+INFO  2026-05-25T20:59:40 +0ms service=tool.registry status=started skill
+INFO  2026-05-25T20:59:40 +0ms service=tool.registry status=completed duration=0 skill
+INFO  2026-05-25T20:59:40 +0ms service=session.tools status=completed duration=2 resolveTools
+INFO  2026-05-25T20:59:40 +10ms service=session.processor session.id=ses_19f111f4cffeJDm89ogz2r11l3 messageID=msg_e60efadad001VvTIXX2XEQtVUS process
+INFO  2026-05-25T20:59:40 +0ms service=bus type=session.status publishing
+INFO  2026-05-25T20:59:40 +0ms service=llm providerID=DragonCave modelID=qwen3.6-27b session.id=ses_19f111f4cffeJDm89ogz2r11l3 small=false agent=build mode=primary stream
+INFO  2026-05-25T20:59:40 +2ms service=default llm.runtime=ai-sdk llm.provider=DragonCave llm.model=qwen3.6-27b llm runtime selected
+INFO  2026-05-25T20:59:40 +9ms service=bus type=session.updated publishing
+INFO  2026-05-25T20:59:40 +0ms service=bus type=session.diff publishing
+INFO  2026-05-25T20:59:40 +11ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:59:43 +2567ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:43 +2ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:43 +0ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:43 +112ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:43 +132ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:43 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:43 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:44 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:44 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:44 +125ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:44 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:44 +125ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:44 +2ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:44 +0ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:44 +119ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:44 +130ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:44 +121ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:45 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:45 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:45 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:45 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:45 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:45 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:45 +257ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:47 +1607ms service=permission permission=bash pattern=ls -la /home/xraan/projects/ModernBench/bench_results.db action={"permission":"bash","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:59:47 +3ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:47 +3ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:47 +5ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:47 +2ms service=bus type=message.part.updated publishing
+[0m
+[0m$ [0mls -la /home/xraan/projects/ModernBench/bench_results.db
+-rw-r--r-- 1 xraan xraan 266240 May 25 22:21 /home/xraan/projects/ModernBench/bench_results.db
+[0m
+INFO  2026-05-25T20:59:47 +231ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:48 +619ms service=snapshot prune=7.days cleanup
+INFO  2026-05-25T20:59:49 +995ms service=permission permission=bash pattern=sqlite3 /home/xraan/projects/ModernBench/bench_results.db ".tables" action={"permission":"bash","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:59:49 +2ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:49 +1ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:49 +5ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:49 +2ms service=bus type=message.part.updated publishing
+[0m$ [0msqlite3 /home/xraan/projects/ModernBench/bench_results.db ".tables"
+evaluations  reports      runs
+[0m
+INFO  2026-05-25T20:59:49 +236ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:51 +1612ms service=permission permission=bash pattern=sqlite3 /home/xraan/projects/ModernBench/bench_results.db ".schema" action={"permission":"bash","action":"allow","pattern":"*"} evaluated
+INFO  2026-05-25T20:59:51 +2ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:51 +3ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:51 +5ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:51 +3ms service=bus type=message.part.updated publishing
+[0m$ [0msqlite3 /home/xraan/projects/ModernBench/bench_results.db ".schema"
+CREATE TABLE runs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            question_id TEXT,
+            category TEXT DEFAULT '',
+            question TEXT,
+            model TEXT,
+            agent TEXT,
+            directory TEXT,
+            start_time TEXT,
+            end_time TEXT,
+            duration_ms REAL,
+            output_text TEXT,
+            score REAL,
+            premise_handling INTEGER DEFAULT 0,
+            reasoning_quality INTEGER DEFAULT 0,
+            calibration INTEGER DEFAULT 0,
+            usefulness INTEGER DEFAULT 0,
+            grader_note TEXT DEFAULT '',
+            reasoning_tokens INTEGER DEFAULT 0,
+            total_input_tokens INTEGER DEFAULT 0,
+            total_output_tokens INTEGER DEFAULT 0,
+            prefill_speed_tps REAL,
+            decode_speed_tps REAL,
+            ttft_ms REAL,
+            inter_token_delay_ms REAL,
+            status TEXT DEFAULT 'pending',
+            error TEXT,
+            session_id TEXT,
+            created_at TEXT DEFAULT (datetime('now'))
+        , run_group TEXT DEFAULT '', mode TEXT DEFAULT "openai");
+CREATE TABLE sqlite_sequence(name,seq);
+CREATE TABLE evaluations (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            run_id INTEGER,
+            score REAL,
+            feedback TEXT,
+            strengths TEXT,
+            weaknesses TEXT,
+            grading_criteria TEXT,
+            evaluated_at TEXT DEFAULT (datetime('now')),
+            FOREIGN KEY (run_id) REFERENCES runs(id)
+        );
+CREATE TABLE reports (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            benchmark_name TEXT,
+            model TEXT,
+            total_questions INTEGER,
+            completed INTEGER,
+            failed INTEGER,
+            avg_score REAL,
+            total_duration_ms REAL,
+            summary TEXT,
+            created_at TEXT DEFAULT (datetime('now'))
+        );
+[0m
+INFO  2026-05-25T20:59:51 +113ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:51 +8ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T20:59:51 +3ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:51 +1ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:59:51 +14ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:59:51 +1ms service=bus type=session.status publishing
+INFO  2026-05-25T20:59:51 +0ms service=session.prompt session.id=ses_19f111f4cffeJDm89ogz2r11l3 step=7 loop
+INFO  2026-05-25T20:59:51 +4ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:59:51 +16ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T20:59:51 +1ms service=session.tools status=started resolveTools
+INFO  2026-05-25T20:59:51 +0ms service=tool.registry status=started invalid
+INFO  2026-05-25T20:59:51 +0ms service=tool.registry status=completed duration=0 invalid
+INFO  2026-05-25T20:59:51 +0ms service=tool.registry status=started question
+INFO  2026-05-25T20:59:51 +0ms service=tool.registry status=completed duration=0 question
+INFO  2026-05-25T20:59:51 +0ms service=tool.registry status=started bash
+INFO  2026-05-25T20:59:51 +0ms service=tool.registry status=completed duration=0 bash
+INFO  2026-05-25T20:59:51 +0ms service=tool.registry status=started read
+INFO  2026-05-25T20:59:51 +0ms service=tool.registry status=completed duration=0 read
+INFO  2026-05-25T20:59:51 +0ms service=tool.registry status=started glob
+INFO  2026-05-25T20:59:51 +0ms service=tool.registry status=completed duration=0 glob
+INFO  2026-05-25T20:59:51 +0ms service=tool.registry status=started grep
+INFO  2026-05-25T20:59:51 +0ms service=tool.registry status=completed duration=0 grep
+INFO  2026-05-25T20:59:51 +1ms service=tool.registry status=started edit
+INFO  2026-05-25T20:59:51 +0ms service=tool.registry status=completed duration=1 edit
+INFO  2026-05-25T20:59:51 +0ms service=tool.registry status=started write
+INFO  2026-05-25T20:59:51 +0ms service=tool.registry status=completed duration=0 write
+INFO  2026-05-25T20:59:51 +0ms service=tool.registry status=started task
+INFO  2026-05-25T20:59:51 +0ms service=tool.registry status=completed duration=0 task
+INFO  2026-05-25T20:59:51 +0ms service=tool.registry status=started webfetch
+INFO  2026-05-25T20:59:51 +0ms service=tool.registry status=completed duration=0 webfetch
+INFO  2026-05-25T20:59:51 +0ms service=tool.registry status=started todowrite
+INFO  2026-05-25T20:59:51 +0ms service=tool.registry status=completed duration=0 todowrite
+INFO  2026-05-25T20:59:51 +0ms service=tool.registry status=started skill
+INFO  2026-05-25T20:59:51 +0ms service=tool.registry status=completed duration=0 skill
+INFO  2026-05-25T20:59:51 +1ms service=session.tools status=completed duration=2 resolveTools
+INFO  2026-05-25T20:59:51 +9ms service=session.processor session.id=ses_19f111f4cffeJDm89ogz2r11l3 messageID=msg_e60efd6f4001QqohX2prU1uBpI process
+INFO  2026-05-25T20:59:51 +0ms service=bus type=session.status publishing
+INFO  2026-05-25T20:59:51 +1ms service=llm providerID=DragonCave modelID=qwen3.6-27b session.id=ses_19f111f4cffeJDm89ogz2r11l3 small=false agent=build mode=primary stream
+INFO  2026-05-25T20:59:51 +2ms service=default llm.runtime=ai-sdk llm.provider=DragonCave llm.model=qwen3.6-27b llm runtime selected
+INFO  2026-05-25T20:59:51 +17ms service=bus type=session.updated publishing
+INFO  2026-05-25T20:59:51 +1ms service=bus type=session.diff publishing
+INFO  2026-05-25T20:59:51 +10ms service=bus type=message.updated publishing
+INFO  2026-05-25T20:59:54 +3239ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:54 +1ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:54 +1ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:54 +114ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:54 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:55 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:55 +121ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:55 +121ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:55 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:55 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:55 +131ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:55 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:55 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:56 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:56 +121ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:56 +121ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:56 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:56 +126ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:56 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:56 +131ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:56 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:57 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:57 +124ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:57 +2ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T20:59:57 +0ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:57 +119ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:57 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:57 +125ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:57 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:57 +125ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:57 +132ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:58 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:58 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:58 +121ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:58 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:58 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:58 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:58 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:58 +127ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:59 +127ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:59 +121ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:59 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:59 +121ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:59 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:59 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:59 +121ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T20:59:59 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:00 +128ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:00 +127ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:00 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:00 +121ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:00 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:00 +121ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:00 +121ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:00 +121ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:00 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:01 +130ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:01 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:01 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:01 +121ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:01 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:01 +120ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:01 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:01 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:02 +121ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:02 +130ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:02 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:02 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:02 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:02 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:02 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:02 +134ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:03 +112ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:03 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:03 +133ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:03 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:03 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:03 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:03 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:03 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:04 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:04 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:04 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:04 +131ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:04 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:04 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:04 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:04 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:05 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:05 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:05 +121ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:05 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:05 +130ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:05 +125ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:05 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:05 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:06 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:06 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:06 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:06 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:06 +126ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:06 +128ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:06 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:06 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:07 +126ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:07 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:07 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:07 +121ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:07 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:07 +128ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:07 +125ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:07 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:08 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:08 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:08 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:08 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:08 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:08 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:08 +135ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:08 +121ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:09 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:09 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:09 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:09 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:09 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:09 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:09 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:09 +133ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:10 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:10 +121ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:10 +125ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:10 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:10 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:10 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:10 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:10 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:11 +130ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:11 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:11 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:11 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:11 +121ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:11 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:11 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:11 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:12 +127ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:12 +127ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:12 +121ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:12 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:12 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:12 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:12 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:12 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:12 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:13 +128ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:13 +127ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:13 +126ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:13 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:13 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:13 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:13 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:13 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:14 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:14 +131ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:14 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:14 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:14 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:14 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:14 +125ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:14 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:15 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:15 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:15 +133ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:15 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:15 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:15 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:15 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:15 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:16 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:16 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:16 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:16 +132ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:16 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:16 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:16 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:16 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:17 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:17 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:17 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:17 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:17 +132ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:17 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:17 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:17 +125ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:18 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:18 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:18 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:18 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:18 +127ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:18 +128ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:18 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:18 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:19 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:19 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:19 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:19 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:19 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:19 +130ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:19 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:19 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:20 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:20 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:20 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:20 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:20 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:20 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:20 +132ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:20 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:21 +134ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:21 +113ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:21 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:21 +121ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:21 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:21 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:21 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:21 +131ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:22 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:22 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:22 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:22 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:22 +126ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:22 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:22 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:22 +127ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:23 +128ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:23 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:23 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:23 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:23 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:23 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:23 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:23 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:24 +131ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:24 +125ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:24 +123ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:24 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:24 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:24 +124ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:24 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:24 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:25 +122ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:25 +131ms service=bus type=message.part.delta publishing
+INFO  2026-05-25T21:00:25 +5ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T21:00:25 +13ms service=snapshot hash=5cbdf06c7910ae80dbe9f18bb1dc4c48390c2ec6 cwd=/home/xraan/projects/ModernBench git=/home/xraan/.local/share/opencode/snapshot/global/48e0856a742d8c9701b2247d801a26c574e4f97f tracking
+INFO  2026-05-25T21:00:25 +2ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T21:00:25 +2ms service=bus type=message.updated publishing
+INFO  2026-05-25T21:00:25 +10ms service=bus type=message.updated publishing
+INFO  2026-05-25T21:00:25 +1ms service=bus type=session.status publishing
+INFO  2026-05-25T21:00:25 +0ms service=session.prompt session.id=ses_19f111f4cffeJDm89ogz2r11l3 step=8 loop
+INFO  2026-05-25T21:00:25 +1ms service=session.prompt session.id=ses_19f111f4cffeJDm89ogz2r11l3 exiting loop
+INFO  2026-05-25T21:00:25 +2ms service=bus type=session.status publishing
+INFO  2026-05-25T21:00:25 +0ms service=bus type=session.idle publishing
+INFO  2026-05-25T21:00:25 +2ms service=default directory=/tmp/modernbench disposing instance
+INFO  2026-05-25T21:00:25 +1ms service=bus type=* unsubscribing
+INFO  2026-05-25T21:00:25 +0ms service=bus type=command.executed unsubscribing
+INFO  2026-05-25T21:00:25 +0ms service=bus type=session.deleted unsubscribing
+INFO  2026-05-25T21:00:25 +0ms service=bus type=session.diff unsubscribing
+INFO  2026-05-25T21:00:25 +0ms service=bus type=message.part.updated unsubscribing
+INFO  2026-05-25T21:00:25 +0ms service=bus type=message.updated unsubscribing
+INFO  2026-05-25T21:00:25 +0ms service=bus type=session.updated unsubscribing

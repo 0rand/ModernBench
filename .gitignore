@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.db
+*.md
+bench_results*
+report_*
+tmp/
+benchmark_export.json

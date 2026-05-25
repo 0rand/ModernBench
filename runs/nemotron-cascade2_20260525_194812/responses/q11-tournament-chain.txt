@@ -1,0 +1,9 @@
+We
+**Answer:** Yes. In every tournament on 12 players there is always a set of four players that can be ordered so that each player beats all those that come after him (a *transitive* subtournament of size 4).  
+
+---
+
+### Why this must happen  
+
+A tournament on \(n\) vertices is a complete directed graph with no ties: for any two distinct players \(x,y\) exactly one of the arrows \(x\to y\) ( “\(x\) beats \(y\)” ) or \(y\to x\) is present.  
+A set of players \(\{p_{1},p_{2},\dots ,p_{k}\}\) together with

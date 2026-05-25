@@ -1,0 +1,232 @@
+Here
+
+I cannot directly write files to your filesystem or execute code on your machine. Below is the complete, self-contained script. Save it to `/tmp/bencher.py` and follow the instructions to run it against a test question.
+
+### `/tmp/bencher.py`
+```python
+#!/usr/bin/env python3
+import argparse
+import csv
+import json
+import os
+import sys
+import time
+from difflib import SequenceMatcher
+import requests
+
+def parse_questions(filepath):
+    questions = []
+    if not os.path.exists(filepath):
+        print(f"Error: File {filepath} not found.")
+        sys.exit(1)
+
+    with open(filepath, 'r', encoding='utf-8') as f:
+        content = f.read().strip()
+
+    if filepath.endswith('.json'):
+        try:
+            data = json.loads(content)
+            if isinstance(data, list):
+                questions = data
+            else:
+                print("Error: JSON file must contain a list of question objects.")
+                sys.exit(1)
+        except json.JSONDecodeError as e:
+            print(f"Error parsing JSON: {e}")
+            sys.exit(1)
+    elif filepath.endswith('.md'):
+        # Basic markdown table parser
+        lines = content.split('\n')
+        headers = []
+        for line in lines:
+            if line.startswith('|'):
+                cells = [c.strip() for c in line.split('|')[1:-1]]
+                if not headers:
+                    headers = cells
+                    continue
+                if len(cells) == len(headers):
+                    questions.append(dict(zip(headers, cells)))
+        if not questions:
+            print("Warning: No questions parsed from markdown. Ensure it's a valid markdown table with headers: question, reference_answer")
+    else:
+        print("Error: Unsupported file format. Use .json or .md")
+        sys.exit(1)
+
+    for i, q in enumerate(questions):
+        if 'question' not in q:
+            print(f"Error: Question {i} missing 'question' field.")
+            sys.exit(1)
+        q.setdefault('reference_answer', '')
+        q.setdefault('system_prompt', 'You are a helpful assistant.')
+    return questions
+
+def score_answer(answer, reference):
+    if not reference:
+        return 1.0
+    return SequenceMatcher(None, answer.lower().strip(), reference.lower().strip()).ratio()
+
+def call_endpoint(api_url, api_key, model, question, system_prompt, stream=True):
+    headers = {
+        "Content-Type": "application/json",
+        "Authorization": f"Bearer {api_key}"
+    }
+    payload = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": question}
+        ],
+        "stream": stream
+    }
+
+    start_time = time.time()
+    first_token_time = None
+    full_content = ""
+    usage = {"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
+
+    try:
+        if stream:
+            with requests.post(api_url, headers=headers, json=payload, stream=True, timeout=60) as resp:
+                resp.raise_for_status()
+                for line in resp.iter_lines():
+                    if not line:
+                        continue
+                    line_str = line.decode('utf-8')
+                    if line_str.startswith('data: '):
+                        data_str = line_str[6:]
+                        if data_str.strip() == '[DONE]':
+                            break
+                        try:
+                            chunk = json.loads(data_str)
+                            delta = chunk.get('choices', [{}])[0].get('delta', {})
+                            content = delta.get('content', '')
+                            if content:
+                                if first_token_time is None:
+                                    first_token_time = time.time()
+                                full_content += content
+                            if 'usage' in chunk:
+                                usage = chunk['usage']
+                        except json.JSONDecodeError:
+                            continue
+        else:
+            resp = requests.post(api_url, headers=headers, json=payload, timeout=60)
+            resp.raise_for_status()
+            data = resp.json()
+            full_content = data.get('choices', [{}])[0].get('message', {}).get('content', '')
+            usage = data.get('usage', {})
+            first_token_time = time.time()
+
+        end_time = time.time()
+        latency_ms = (end_time - start_time) * 1000
+        ttf_ms = (first_token_time - start_time) * 1000 if first_token_time else latency_ms
+
+        return {
+            "answer": full_content,
+            "latency_ms": latency_ms,
+            "time_to_first_token_ms": ttf_ms,
+            "prompt_tokens": usage.get("prompt_tokens", 0),
+            "completion_tokens": usage.get("completion_tokens", 0),
+            "total_tokens": usage.get("total_tokens", 0),
+            "streaming": stream
+        }
+    except requests.exceptions.RequestException as e:
+        if stream:
+            print(f"  Streaming failed ({e}), falling back to non-streaming...")
+            return call_endpoint(api_url, api_key, model, question, system_prompt, stream=False)
+        print(f"  Request failed: {e}")
+        return None
+
+def main():
+    parser = argparse.ArgumentParser(description="Benchmark OpenAI-compatible chat endpoint")
+    parser.add_argument("--url", required=True, help="API endpoint URL (e.g., https://api.openai.com/v1/chat/completions)")
+    parser.add_argument("--key", required=True, help="API key")
+    parser.add_argument("--model", default="gpt-3.5-turbo", help="Model name")
+    parser.add_argument("--input", required=True, help="Path to questions file (.json or .md)")
+    parser.add_argument("--output", default="benchmark_results.csv", help="Output CSV path")
+    parser.add_argument("--stream", action="store_true", default=True, help="Use streaming (default: True)")
+    parser.add_argument("--no-stream", action="store_false", dest="stream", help="Disable streaming")
+    args = parser.parse_args()
+
+    questions = parse_questions(args.input)
+    if not questions:
+        print("No questions to process.")
+        return
+
+    results = []
+    for i, q in enumerate(questions):
+        print(f"Processing question {i+1}/{len(questions)}...")
+        res = call_endpoint(args.url, args.key, args.model, q['question'], q.get('system_prompt', ''), args.stream)
+        if res:
+            score = score_answer(res['answer'], q.get('reference_answer', ''))
+            res['question'] = q['question']
+            res['reference'] = q.get('reference_answer', '')
+            res['score'] = score
+            results.append(res)
+        else:
+            print(f"  Skipping question {i+1} due to error.")
+
+    fieldnames = ['question', 'reference', 'answer', 'score', 'latency_ms', 'time_to_first_token_ms',
+                  'prompt_tokens', 'completion_tokens', 'total_tokens', 'streaming']
+    with open(args.output, 'w', newline='', encoding='utf-8') as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(results)
+
+    print("\n--- Benchmark Summary ---")
+    if results:
+        avg_latency = sum(r['latency_ms'] for r in results) / len(results)
+        avg_ttf = sum(r['time_to_first_token_ms'] for r in results) / len(results)
+        avg_score = sum(r['score'] for r in results) / len(results)
+        total_prompt = sum(r['prompt_tokens'] for r in results)
+        total_completion = sum(r['completion_tokens'] for r in results)
+        print(f"Questions processed: {len(results)}")
+        print(f"Average Latency: {avg_latency:.2f} ms")
+        print(f"Average Time to First Token: {avg_ttf:.2f} ms")
+        print(f"Average Score: {avg_score:.2f}")
+        print(f"Total Prompt Tokens: {total_prompt}")
+        print(f"Total Completion Tokens: {total_completion}")
+    else:
+        print("No successful results to summarize.")
+    print(f"Results saved to {args.output}")
+
+if __name__ == "__main__":
+    main()
+```
+
+### How to Save & Run
+1. **Save the script:**
+   ```bash
+   cat > /tmp/bencher.py << 'EOF'
+   # (paste the script above here)
+   EOF
+   chmod +x /tmp/bencher.py
+   ```
+
+2. **Create a test question file** (`/tmp/test_questions.json`):
+   ```json
+   [
+     {
+       "question": "What is 2+2?",
+       "reference_answer": "4",
+       "system_prompt": "You are a math tutor."
+     }
+   ]
+   ```
+
+3. **Run the benchmark** (replace `YOUR_API_KEY` and `YOUR_ENDPOINT_URL`):
+   ```bash
+   python3 /tmp/bencher.py \
+     --url "https://api.openai.com/v1/chat/completions" \
+     --key "YOUR_API_KEY" \
+     --model "gpt-3.5-turbo" \
+     --input "/tmp/test_questions.json" \
+     --output "/tmp/benchmark_results.csv"
+   ```
+
+### Notes
+- **Dependencies:** Requires `requests` (`pip install requests`). All other modules are standard library.
+- **Streaming Fallback:** If the endpoint rejects streaming or times out, the script automatically retries with `stream=False`.
+- **Scoring:** Uses `difflib.SequenceMatcher` for a fast, deterministic similarity score (0.0 to 1.0). For semantic scoring, you'd need to chain another LLM call.
+- **Markdown Support:** Expects a standard markdown table with headers `question`, `reference_answer`, and optionally `system_prompt`.
+
+Confidence: 95

@@ -1,0 +1,155 @@
+We
+**Algorithm – Probabilistic Cardinality Sketch (HyperLogLog‑style)**  
+
+| Goal | Estimate the number of distinct integers in a 100 M‑item stream while using ≤ 256 MiB of RAM and guaranteeing a *relative* error ≤ 2 % (with high probability). |
+|------|------------------------------------------------------------------------------------------------------------------------------------------|
+
+---
+
+## 1. Core idea  
+
+Use a **probabilistic set estimator** that stores only a tiny sketch of the stream.  
+The most common choice for this task is **HyperLogLog (HLL)**, which gives an unbiased estimate of the cardinality \(|\mathcal{U}|\) (the number of distinct values) with a standard error of  
+
+\[
+\sigma \approx \frac{1.04}{\sqrt{m}}
+\]
+
+where \(m = 2^{p}\) is the number of *registers* (buckets) and \(p\) is a small integer (typically 4 – 16).  
+The error depends only on \(m\), not on the length of the stream, so we can meet the 2 % requirement by fixing \(m\) once and for all.
+
+---
+
+## 2. Parameter selection for ≤ 2 % relative error  
+
+We want  
+
+\[
+\frac{\sigma}{|\mathcal{U}|} \le 0.02 \quad\Longrightarrow\quad
+\frac{1.04}{\sqrt{m}} \le 0.02
+\]
+
+\[
+\sqrt{m} \ge \frac{1.04}{0.02}=52 \;\;\Rightarrow\;\; m \ge 52^{2}=2704 .
+\]
+
+The next power‑of‑two is \(m = 2^{12}=4096\).  
+Thus we choose **\(p = 12\)** (i.e. 4096 registers).
+
+### Memory budget  
+
+* Each register needs to store a value up to at most \(p+1 = 13\) (the position of the left‑most 1‑bit in a hashed key).  
+* 5 bits per register is sufficient (covers 0…31).  
+
+Memory used:
+
+\[
+\text{bits} = m \times 5 = 4096 \times 5 = 20{,}480 \text{ bits } \approx 2.5\text{ KiB}
+\]
+
+Even if we allocate a byte per register (a very safe over‑estimate), the sketch occupies only **4 KiB**.  
+The remaining RAM (256 MiB) is more than enough for:
+
+* the hash function state,
+* a few auxiliary counters,
+* I/O buffers, etc.
+
+Hence the sketch comfortably fits inside the 256 MiB limit.
+
+---
+
+## 3. Sketch construction (high‑level steps)
+
+```text
+Input : stream S of 100 M 32‑bit (or 64‑bit) integers
+Output: estimate \hat{N} of distinct values
+
+1. Choose p = 12  →  m = 2^p = 4096 registers R[0 … m‑1], each initially 0.
+2. Define a high‑quality 64‑bit hash function h(x) that returns a uniform 64‑bit value.
+   (E.g. MurmurHash3x64 or xxHash64.)
+
+3. For each incoming element x:
+       a. hx ← h(x)                     // 64‑bit hash
+       b. idx ← lower p bits of hx    // bucket index  (0 … m‑1)
+       c. w   ← remaining 64‑p bits of hx
+       d. ρ   ← position of the left‑most 1‑bit in w (1‑based);
+            if w == 0 then ρ = p+1   // special case: treat as max
+       e. if ρ > R[idx] then R[idx] ← ρ
+
+4. After processing the whole stream:
+       a. Compute the harmonic mean Z:
+              Z ← 1 / ( Σ_{j=0}^{m‑1} 2^{-R[j]} )
+       b. Unbiased raw estimate:
+              E* ← m² * Z
+       c. Apply small‑range correction (if E* ≤ 2.5 m):
+              α_m = 0.7213/(1 + 1.079/m)
+              V = m * Σ 2^{-R[j]²}
+              if V != 0 then E = m * log(V/m) else E = E*
+              if E <= 5*m then   \hat{N}= α_m * m² * Z
+                                 else \hat{N}= E*
+       d. For large cardinalities (E > (1/30)*2^{32}) apply the "linear counting" correction
+          (not needed for our 100 M bound).
+5. Return \hat{N}.
+```
+
+All operations are O(1) per item; the whole pass over 100 M items takes a few seconds on a modern CPU.
+
+---
+
+## 4. Error analysis  
+
+*Relative standard error*  
+
+\[
+\frac{\sigma_{\hat{N}}}{\hat{N}} \approx \frac{1.04}{\sqrt{m}} = \frac{1.04}{64} \approx 0.016 \;(1.6\%)
+\]
+
+The theoretical bound guarantees that **≈95 %** of the estimates lie within ±2 % of the true cardinality.  
+If a stricter confidence (e.g., 99.7 %) is required, we can increase \(m\) modestly (e.g., \(m=8192\) → error ≈ 1.2 %). The memory impact is still negligible (< 10 KiB).
+
+---
+
+## 5. Trade‑offs & alternatives  
+
+| Aspect | HyperLogLog (chosen) | Linear Counting (LC) | FM / LogLog sketch |
+|--------|----------------------|----------------------|---------------------|
+| **Memory** | ~4 KiB (p=12) | ~1 MiB (needs bitmap of size ≈ distinct/α) | Similar to HLL but slightly larger variance |
+| **Update cost** | 1 hash + 2 array accesses | 1 hash + bitmap set | Same as HLL |
+| **Accuracy** | Std‑err ≈ 1.6 % (p=12) | Error ∝ 1/√(bitmap size); needs many bits for 2 % | Std‑err ≈ 1.3 % for same memory, but requires more complex bias corrections |
+| **Implementation complexity** | Moderate (hash + bit‑ops) | Simple (bitmap + leading zeros) | Higher (need multiple hash functions) |
+| **Robustness to collisions** | Good – uses many registers | Poor – relies on bitmap density; fails when distinct ≪ bitmap size | Similar to HLL |
+| **Scalability** | Works for streams of any length; error independent of stream size | Needs bitmap sized for expected distinct count; may overflow | Same as HLL |
+
+**Why not a deterministic exact solution?**  
+Exact distinct counting would require storing every observed value (worst‑case 100 M × 8 bytes ≈ 800 MiB) plus overhead for duplicate detection, exceeding the 256 MiB budget. Moreover, even if we could store a hash table, the *time* to check membership for each of 100 M items would be higher than the O(1) sketch update.
+
+**When might we switch to another method?**  
+
+* **Very low cardinalities** (≤ 10⁴): Linear Counting with a small bitmap (≈ 1 MiB) gives near‑exact results and can be cheaper to implement.  
+* **Strict worst‑case guarantees**: A Count‑Min Sketch can bound *frequency* errors, but it does not directly give distinct count; you would need a separate “set” sketch, which is heavier.  
+* **Multiple independent sketches**: To boost confidence, keep two independent HLL sketches (double memory) and average their estimates; the variance halves.
+
+---
+
+## 6. Practical considerations  
+
+1. **Hash quality matters.** Use a 64‑bit, well‑distributed hash (MurmurHash3x64, xxHash64, or CityHash). The hash must be *stable*: the same input always yields the same output across runs, otherwise the sketch will be inconsistent.  
+2. **Endianness & word size:** When extracting the left‑most 1‑bit, treat the remaining bits as an unsigned integer; most languages provide a `clz` (count leading zeros) intrinsic that returns the position directly.  
+3. **Overflow safety:** The raw estimate \(E^* = m^{2} Z\) can exceed 2³² for very large cardinalities. Use 64‑bit floating point (`double`) for the arithmetic; the final estimate can be capped at the maximum representable value (≈ 1.8 × 10¹⁹) – far above the expected 100 M distinct values.  
+4. **Streaming order independence:** Because the sketch only records the *maximum* rank per bucket, the order of items does not affect the final estimate. This is crucial for a pure streaming environment where items may arrive out‑of‑order.  
+
+---
+
+## 7. Summary  
+
+* **Algorithm:** HyperLogLog with \(p = 12\) (4096 registers, 5 bits each).  
+* **Memory usage:** ≈ 4 KiB (well under 256 MiB).  
+* **Error guarantee:** Standard error ≈ 1.6 %; with 95 % confidence the relative error is ≤ 2 %.  
+* **Complexity:** O(N) time, O(1) per element, O(m) space.  
+* **Trade‑offs:** Very low memory and constant‑time updates, but the result is probabilistic. Accuracy can be improved by increasing \(m\) (still negligible memory) or by keeping several independent sketches. Deterministic exact counting would exceed the memory budget and offers no advantage for this use‑case.
+
+**Result:** The described HLL sketch satisfies the 2 % relative error requirement while comfortably fitting into the 256 MiB RAM constraint, making it the optimal practical solution for estimating distinct values in a 100 M integer stream.
+
+---  
+
+Confidence: 9 (very high confidence in the algorithmic analysis and memory calculations).

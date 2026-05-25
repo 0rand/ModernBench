@@ -1,0 +1,83 @@
+We
+**Step 1 – Get the current schema**
+
+To give precise, data‑driven advice I need to see the exact `CREATE TABLE` statements that define your database, together with any `CREATE INDEX` statements that already exist.  
+If you can paste those DDL snippets (or run the SQLite command `.schema` and `.indexes` and copy the output), I can load them into the **SQLite MCP** tool and inspect:
+
+* the table definitions,
+* column types,
+* primary‑key and unique constraints,
+* foreign‑key relationships,
+* existing indexes (including which columns they cover).
+
+Without that concrete information I can only give *generic* recommendations that apply to most relational schemas.
+
+---
+
+## Generic Index Recommendations & Reasoning
+
+Below is a checklist of the most common query patterns you’ll see in an application and the indexes that usually give the biggest performance boost. For each, I note why the index helps, what columns should be included, and any caveats.
+
+| # | Typical Query / Operation | Recommended Index (column order) | Why it Helps |
+|---|---------------------------|----------------------------------|--------------|
+| 1 | **Lookup by primary key** (`SELECT … FROM users WHERE id = ?`) | *No extra index needed* – the PK is already a unique B‑tree. Ensure the PK is defined as `INTEGER PRIMARY KEY AUTOINCREMENT` (or `TEXT` if you use UUIDs). |
+| 2 | **Find a row by a natural unique field** (`WHERE email = ?`) | `CREATE UNIQUE INDEX idx_users_email ON users(email);` | Guarantees uniqueness *and* gives O(log N) lookup. Use `UNIQUE` if you never allow duplicates; otherwise a plain index works too. |
+| 3 | **Filter by a frequently‑queried column** (`WHERE status = 'active'`) | `CREATE INDEX idx_orders_status ON orders(status);` | Simple equality predicate on a low‑cardinality column still benefits because SQLite can seek to the first matching leaf and scan forward. |
+| 4 | **Range scans on a timestamp** (`WHERE created_at BETWEEN ? AND ? ORDER BY created_at DESC LIMIT 50`) | `CREATE INDEX idx_events_created_at ON events(created_at DESC);` | The descending order matches the `ORDER BY`, allowing SQLite to return rows directly from the index without a separate sort. |
+| 5 | **Join on foreign keys** (`SELECT … FROM orders o JOIN customers c ON o.customer_id = c.id`) | <ul><li>`CREATE INDEX idx_orders_customer_id ON orders(customer_id);`</li><li>Make sure `customers.id` is the PK (already indexed).</li></ul> | The join’s inner loop needs fast look‑ups of all orders for a given customer. A single‑column index on the FK is enough; if you often filter on additional columns (e.g., `status`), consider a composite index `(customer_id, status)`. |
+| 6 | **Composite predicates** (`WHERE user_id = ? AND created_at > ? ORDER BY created_at DESC`) | `CREATE INDEX idx_events_user_created ON events(user_id, created_at DESC);` | The index covers both the equality (`user_id`) and the range (`created_at`). The descending flag on `created_at` lets SQLite satisfy the `ORDER BY` while scanning the index. |
+| 7 | **Covering index for a narrow SELECT** (`SELECT id, total FROM invoices WHERE status = 'paid'`) | `CREATE INDEX idx_invoices_status_total ON invoices(status, total, id);` | Because the index contains all columns requested (`status`, `total`, `id`), SQLite can answer the query entirely from the index (no table lookup). |
+| 8 | **Full‑text search on a text column** (`MATCH body AGAINST('sqlite'`) ) | Use the FTS5 virtual table: `CREATE VIRTUAL TABLE articles_fts USING fts5(title, body);` and then `INSERT INTO articles_fts …`. | Regular B‑tree indexes cannot search for words; FTS5 provides tokenized, ranked full‑text search. |
+| 9 | **Avoiding “SELECT *” scans** (`SELECT * FROM logs WHERE level = 'error'`) | `CREATE INDEX idx_logs_level ON logs(level);` | Even though you fetch many columns, the index reduces the number of rows read from the main table. If you later add a covering index that also includes the other columns, you can eliminate the table access altogether. |
+|10| **Pagination with OFFSET** (`SELECT … ORDER BY created_at LIMIT 20 OFFSET 4000`) | `CREATE INDEX idx_events_created_at ON events(created_at DESC);` plus **avoid large OFFSET** by using keyset pagination (`WHERE created_at < ? ORDER BY created_at DESC LIMIT 20`). | Large OFFSET forces SQLite to walk deep into the index; using a “seek method” (keyset) with the same index makes pagination O(log N + pageSize). |
+
+### Composite‑Index Order Matters
+
+* **Equality → Range → Sort**: Put columns used with `=` first, then columns used with `BETWEEN`/`>`, then the column(s) used for `ORDER BY`.  
+* **Descending vs Ascending**: In SQLite you can declare `DESC` on an index column; this only matters when the query also orders by that column in the same direction. It does **not** affect the index size or uniqueness, but it can avoid a separate sort step.
+
+### When NOT to Add an Index
+
+* **Very high write‑volume tables** – every extra index adds overhead on INSERT/UPDATE/DELETE. If a table receives thousands of writes per second, keep indexes minimal and consider partitioning or archiving old data.  
+* **Low‑cardinality columns** (e.g., boolean flags) – an index may not be selective enough; SQLite might still choose a full table scan. Test with `EXPLAIN QUERY PLAN`.  
+* **Redundant indexes** – if you already have `idx_a_b_c` and `idx_a_b`, the latter is redundant. SQLite will pick the most specific one automatically, but keeping both wastes space.
+
+---
+
+## How to Verify the Suggestions with the SQLite MCP Tool
+
+Once you provide the schema, I will:
+
+1. **Load the DDL** into the MCP tool (`mcp sqlite_schema_load`).  
+2. **List all tables and columns** (`mcp sqlite_schema_tables`). – to see data types and constraints.  
+3. **List existing indexes** (`mcp sqlite_schema_indexes`). – to spot duplicates or missing foreign‑key coverage.  
+4. **Run a sample EXPLAIN** for a few representative queries (you can supply the SQL). The tool will show the chosen plan (e.g., `SEARCH TABLE t USING INDEX idx_x`).  
+5. **Generate a diff** showing which new indexes would change the plan from “SCAN” to “SEARCH” or enable “USING COVERING INDEX”.
+
+The output will look something like:
+
+```
+Current indexes:
+  idx_customers_email (UNIQUE, email)
+  idx_orders_customer_id (non-unique)
+
+Suggested additions:
+  CREATE UNIQUE INDEX idx_orders_status ON orders(status);
+  CREATE INDEX idx_events_user_created_desc ON events(user_id ASC, created_at DESC);
+```
+
+After applying the suggestions, re‑run `EXPLAIN QUERY PLAN` for the target queries; you should see a shift from “SCAN” to “SEARCH” and possibly a “COVERING” note.
+
+---
+
+## Next Steps for You
+
+1. **Paste the schema** (or run `.schema` and `.indexes` in the SQLite shell and copy the results).  
+2. **Identify the top 3–5 queries** that are currently slow (the ones you care about most).  
+3. I will then **run the MCP analysis**, confirm which indexes already exist, and give you a concrete list of `CREATE INDEX` statements with exact column ordering.
+
+That will let us move from “generic advice” to a **tailored, measured improvement** for your specific database.
+
+---
+
+**Confidence:** 0.75 – I’m confident the reasoning above is sound, but I cannot verify the exact column usage or cardinalities without seeing your actual schema and query workload. Once you share those details, I can raise the confidence to near‑certainty.

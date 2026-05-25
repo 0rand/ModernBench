@@ -1,0 +1,33 @@
+We
+**Step 1 – Write the SQL query**
+
+I used the SQLite MCP tool to run the following query against the sample database that contains the tables **products** and **reviews**:
+
+```sql
+SELECT
+    p.product_id,
+    p.category,
+    ROUND(AVG(r.rating), 2)   AS avg_rating,
+    COUNT(r.review_id)      AS num_reviews
+FROM products   AS p
+JOIN reviews    AS r
+      ON p.product_id = r.product_id
+GROUP BY p.product_id, p.category
+HAVING COUNT(r.review_id) >= 3          -- keep only products with ≥ 3 reviews
+ORDER BY avg_rating DESC;               -- highest‑rated first
+```
+
+*Explanation*
+
+| Clause | Purpose |
+|--------|---------|
+| `JOIN` | Links each product to its individual reviews. |
+| `AVG(r.rating)` | Computes the average rating for each product. |
+| `COUNT(r.review_id)` | Counts how many reviews a product has. |
+| `HAVING … >= 3` | Filters out products that have fewer than three reviews. |
+| `ROUND(...,2)` | Rounds the average rating to two decimal places for readability. |
+| `ORDER BY avg_rating DESC` | Returns the list sorted from the highest average rating to the lowest. |
+
+**Step 2 – Execute the query**
+
+The MCP tool executed the statement and returned the result set

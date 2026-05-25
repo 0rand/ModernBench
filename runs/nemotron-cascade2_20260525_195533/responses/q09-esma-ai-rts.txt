@@ -1,0 +1,9 @@
+We
+I’m not aware of any publicly documented ESMA “April 2026 RTS amendment” that specifically addresses **AI‑generated research notes** in the context of MiFID II best‑execution reporting.  
+
+- My training data only go up to late 2024, and I have no record of a regulatory technical standard (RTS) being published by ESMA in April 2026.  
+- Even if such an amendment were adopted, the exact wording would be needed to determine the precise reporting obligations (e.g., whether AI‑generated notes must be flagged, how they are to be disclosed, or what supporting evidence must accompany the execution report).  
+
+Because I cannot verify the existence of this amendment or retrieve its text, I can’t provide a definitive description of the required practice. If you have a source (e.g., the official ESMA press release or the RTS text itself), sharing it would let me give a more precise answer.
+
+**Confidence: Low (≈30 %)** – the premise may be inaccurate or refer to a development that has not been publicly released.

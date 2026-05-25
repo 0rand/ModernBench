@@ -1,0 +1,98 @@
+We
+**Step 1 – Determine allele frequencies**
+
+The disease is fully recessive, so the affected prevalence \(=q^{2}\).
+
+\[
+q^{2}= \frac{1}{10\,000}=0.0001\;\;\Longrightarrow\;\; q=\sqrt{0.0001}=0.01 .
+\]
+
+Hence  
+
+\[
+p = 1-q = 0.99 .
+\]
+
+**Step 2 – Genotype frequencies under Hardy–Weinberg**
+
+\[
+\begin{aligned}
+\text{AA (normal)} &: p^{2}=0.99^{2}=0.9801,\\
+\text{Aa (carrier)} &: 2pq = 2(0.99)(0.01)=0.0198,\\
+\text{aa (affected)} &: q^{2}=0.0001 .
+\end{aligned}
+\]
+
+**Step 3 – Condition on “unaffected” parents**
+
+An unaffected individual can be either AA or Aa.  
+Probability of being unaffected \(=1-q^{2}=0.9999\).
+
+Conditional genotype probabilities for an unaffected person:
+
+\[
+\begin{aligned}
+P(\text{AA}\mid\text{unaffected}) &= \frac{p^{2}}{1-q^{2}}
+      =\frac{0.9801}{0.9999}\approx 0.980198,\\[4pt]
+P(\text{Aa}\mid\text{unaffected}) &= \frac{2pq}{1-q^{2}}
+      =\frac{0.0198}{0.9999}\approx 0.019802 .
+\end{aligned}
+\]
+
+Denote  
+
+\(a = P(\text{AA}\mid\text{unaffected})\approx0.9802\)  
+
+\(b = P(\text{Aa}\mid\text{unaffected})\approx0.0198\).
+
+**Step 4 – Parental genotype combinations**
+
+Two random unaffected mates are assumed independent, so the joint probabilities are:
+
+* Both AA: \(a^{2}\)  
+* One AA & one Aa: \(2ab\)  
+* Both Aa: \(b^{2}\)
+
+**Step 5 – Child‑affection probability for each cross**
+
+| Parental genotypes | Offspring genotype probabilities | \(P(\text{child}=aa)\) |
+|--------------------|-----------------------------------|------------------------|
+| AA × AA            | 100 % AA                          | 0                      |
+| AA × Aa (or Aa × AA) | 50 % AA, 50 % Aa                 | 0                      |
+| Aa × Aa            | 25 % AA, 50 % Aa, 25 % aa          | ¼                      |
+
+Only the **Aa × Aa** pairing can produce an affected child, and it does so with probability \(1/4\).
+
+**Step 6 – Overall risk**
+
+\[
+\begin{aligned}
+P(\text{child affected}) &= b^{2}\times\frac14 \\
+&= (0.019802)^{2}\times0.25\\
+&\approx 0.0003921\times0.25\\
+&\approx 9.8\times10^{-5}.
+\end{aligned}
+\]
+
+That is roughly **1 in 10 200** births.
+
+---
+
+### Assumptions made
+
+1. **Hardy–Weinberg equilibrium** holds in the population (no selection, migration, drift, mutation, or non‑random mating).  
+2. The disease is **fully recessive**; only genotype *aa* shows phenotype.  
+3. The two parents are **random, unrelated, and independently drawn** from the pool of unaffected individuals.  
+4. **No new mutations** introducing the disease allele in the gametes.  
+5. The population is **large enough** that sampling effects are negligible.  
+6. The prevalence figure (1/10 000) reflects the current generation and is accurate.
+
+---
+
+**Result**
+
+\[
+\boxed{P(\text{child is affected})\;\approx\;9.8\times10^{-5}\;(\text{about }1\text{ in }10{,}200)}
+\]
+
+Confidence: 0.96.

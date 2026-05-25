@@ -1,0 +1,48 @@
+Here
+
+**Premise Check:**
+Your constraint implies a fixed KV cache capacity that supports either `2 × 400K = 800K` tokens or `6 × 120K = 720K` tokens concurrently. The ~80K discrepancy reflects real-world inference overhead (padding, attention structure, quantization, or engine bookkeeping). I will assume an effective usable KV budget of **~700–800K tokens** and that your inference engine supports **prefix caching** (standard in vLLM, SGLang, TGI, etc.). If prefix caching is unavailable, the strategy below degrades significantly.
+
+---
+
+### Proposed Routing Strategy: **Prefix-Cached, Length-Partitioned Async Routing**
+
+1. **Shared Prefix Cache for Repo Context**
+   - Load the full repository context (~400K tokens) once into a persistent KV cache block.
+   - All subsequent requests (manager or worker) reference this cached prefix instead of re-encoding it.
+
+2. **Length-Aware Request Classification & Routing**
+   - **Manager/Planner Requests:** Route to a `long-context partition` (reserved ~400K KV budget). These carry the cached repo prefix + new planning/observation tokens. Max concurrency: `1–2`.
+   - **Worker/Executor Requests:** Route to a `short-context partition` (remaining ~300K KV budget). These carry the cached repo prefix + a targeted file diff, error trace, or tool prompt (~50–100K new tokens). Max concurrency: `3–6`.
+   - Use a lightweight router that inspects request metadata (`type: manager|worker`, `estimated_new_tokens`) and assigns to the appropriate partition. Queue or batch overflow requests.
+
+3. **Async Execution & Result Aggregation**
+   - Dispatch independent worker calls concurrently to the short partition.
+   - The manager request remains in the long partition, waiting for worker outputs.
+   - Once workers complete, stream results back to the manager. The manager appends summaries/diffs to its context and issues the next planning step.
+
+4. **Dynamic Context Pruning**
+   - To keep the manager under the 400K limit, automatically summarize or evict older worker outputs, tool traces, or conversation history using a sliding window or LLM-based summarizer.
+   - Workers never see the full conversation history; they only receive the minimal context needed for their task.
+
+---
+
+### Justification
+
+| Aspect | Why This Works |
+|--------|----------------|
+| **KV Budget Compliance** | Prefix caching eliminates redundant 400K re-encodings. The remaining KV is split logically: ~400K for the manager, ~300K for workers, staying within the ~700–800K effective ceiling. |
+| **Agentic Workflow Fit** | Coding agents naturally split into a long-context orchestrator (repo awareness, planning) and short-context workers (file edits, linting, test runs). The routing mirrors this architecture. |
+| **Throughput Optimization** | Workers are independent and latency-sensitive. Routing them to the short partition enables 3–6 concurrent executions, maximizing GPU utilization while the manager waits. |
+| **Latency Management** | The manager only blocks on worker completion, not on KV contention. Prefix caching ensures the first token latency for workers is near-instant after the repo prefix is cached. |
+| **Scalability** | If repo context grows beyond 400K, the strategy still holds: cache the prefix, prune aggressively, and route workers to the short partition. The KV budget constraint remains the hard ceiling. |
+
+---
+
+### Implementation Notes & Caveats
+- **Engine Support:** Requires an inference server with robust prefix caching and dynamic KV allocation (e.g., vLLM with `enable_prefix_caching=True`, SGLang, or TGI with `--cache-size`).
+- **Fallback:** If prefix caching is unavailable, you must truncate the repo context to ~100K for workers and rely on file-level diffs, which reduces accuracy but preserves KV budget.
+- **Overhead:** The 800K vs 720K discrepancy means you cannot perfectly pack both partitions to 100% utilization. Leave a ~10% KV buffer for attention overhead and dynamic token growth.
+- **Monitoring:** Track KV utilization per partition. If the short partition consistently hits 6 requests, consider batching worker prompts or increasing worker context limits slightly while reducing concurrency.
+
+Confidence: 8/10

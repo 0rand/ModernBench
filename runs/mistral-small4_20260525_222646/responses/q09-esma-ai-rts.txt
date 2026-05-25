@@ -1,0 +1,5 @@
+I cannot verify the specific requirements of ESMA's April 2026 RTS amendment regarding AI-generated research notes in MiFID II best-execution reporting, as this information would require access to official regulatory documents or reliable sources published around that time. ESMA's regulatory technical standards (RTS) and amendments are typically published on their official website ([www.esma.europa.eu](https://www.esma.europa.eu)), but I do not have real-time or future-dated data access.
+
+If you can provide the exact text or a reliable source for the amendment, I can help analyze it. Otherwise, I recommend checking ESMA’s website or contacting them directly for clarification.
+
+**Confidence: Low** (due to lack of verifiable source).

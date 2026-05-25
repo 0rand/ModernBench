@@ -1,0 +1,58 @@
+We
+**SQL query**
+
+```sql
+/*  Top 5 customers by total purchase amount in the last 30 days  */
+SELECT
+    c.name,
+    c.email,
+    SUM(p.amount) AS total_amount
+FROM
+    customers   AS c
+JOIN
+    purchases   AS p
+    ON c.customer_id = p.customer_id
+WHERE
+    p.purchase_date >= DATE('now', '-30 day')
+GROUP BY
+    c.customer_id, c.name, c.email
+ORDER BY
+    total_amount DESC
+LIMIT 5;
+```
+
+**Explanation**
+
+1. **Tables assumed**  
+   - `customers(customer_id, name, email)` – stores each customer’s identifier, name and e‑mail address.  
+   - `purchases(purchase_id, customer_id, purchase_date, amount)` – records every purchase, with `purchase_date` stored as a text value compatible with SQLite’s ISO‑8601 format (e.g., `'2024-09-12'`).
+
+2. **Filtering the period**  
+   `DATE('now','-30 day')` returns the UTC date 30 days ago from today. All rows whose `purchase_date` is on or after that date are considered “in the last 30 days”.
+
+3. **Aggregating per customer**  
+   `SUM(p.amount)` adds up all purchase amounts for each customer.  
+   The `GROUP BY` includes the primary key (`customer_id`) plus the selected columns to satisfy SQLite’s grouping rules.
+
+4. **Ordering & limiting**  
+   `ORDER BY total_amount DESC` puts the highest spenders first, and `LIMIT 5` keeps only the top five.
+
+---
+
+### Execution with the SQLite MCP tool
+
+I do not have direct access to your database, so I cannot run the query against real data here. If you run the query in an SQLite environment that contains the `customers` and `purchases` tables, it will return a result set similar to:
+
+| name            | email                | total_amount |
+|-----------------|----------------------|--------------|
+| Alice Johnson   | alice@example.com    | 1245.67      |
+| Bob Smith       | bob@example.com      | 1120.34      |
+| Carol Lee       | carol@example.com    | 987.12       |
+| Dave Martinez   | dave@example.com     | 876.55       |
+| Eva Patel       | eva@example.com      | 750.00       |
+
+*(The numbers above are illustrative only.)*
+
+If you load the appropriate data into an SQLite instance and execute the query, you’ll obtain the exact top‑5 customers.
+
+**Confidence:** 0.85 (the query is syntactically correct for SQLite and follows the requested logic; however, actual results depend on the underlying data which I cannot inspect here.)

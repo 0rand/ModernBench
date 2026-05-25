@@ -1,0 +1,4 @@
+We
+**Answer – Sketch‑based cardinality estimation**
+
+The task is to estimate the number of *distinct* integers that appear

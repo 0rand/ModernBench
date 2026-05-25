@@ -1,0 +1,55 @@
+We
+**Routing strategy – “Two‑Tier KV‑aware dispatcher”**
+
+| **Layer** | **What it does** | **Why it fits the KV budget** |
+|-----------|------------------|--------------------------------|
+| **1️⃣ Tier‑A (400 K KV slots)** | Accepts *any* request whose *combined* token length (repo‑context + agent prompt) exceeds **≈ 180 K tokens**. The dispatcher reserves one of the two 400 K KV slots for the whole duration of that request. | A 400 K slot can hold up to 400 k tokens of KV state. By reserving a full slot for “large” requests we guarantee that the long repository dump (often 300–350 k tokens when compressed) never overflows the KV memory. Only two such heavyweight jobs can run at once – exactly the capacity we have. |
+| **2️⃣ Tier‑B (six × 120 K KV slots)** | All other requests (short worker calls, unit‑test generation, small diff‑summaries) are sent to the pool of six 120 K slots. The dispatcher packs as many of these as possible, each consuming only its actual token count (≤ 120 k). | Six 120 K slots give us a total of 720 k KV tokens, which is more than enough for dozens of tiny interactions. Because each call is short (typically < 30 k tokens), they fit comfortably and we can multiplex many of them concurrently. |
+| **3️⃣ Admission & Eviction** | • **Admission:** Before admission, the dispatcher computes `total_tokens = repo_context_len + user_prompt_len`. If `total_tokens > 180 k` → Tier‑A, else → Tier‑B.<br>• **Eviction policy:** Within each tier, use a *least‑recently‑used* (LRU) eviction when the slot’s KV budget would be exceeded. For Tier‑A this means aborting the oldest 400 K job if a new one arrives; for Tier‑B it means dropping the longest‑running small job if all six slots are full. | Guarantees that we never exceed the hard KV limit (2 × 400 k + 6 × 120 k = 1.28 M tokens of KV, but the *concurrent* budget is capped at the two‑or‑six pattern). LRU keeps the most useful context alive (e.g., the current repo snapshot) while discarding stale work. |
+
+---
+
+### How the strategy plays with the agentic coding workflow
+
+1. **Repo‑heavy phase** – The agent loads a *full repository snapshot* (≈ 300 k tokens after compression).  
+   *The dispatcher puts this into a Tier‑A slot.*  
+   The agent then performs multi‑step reasoning (design, edit, test) that repeatedly re‑uses the same KV state. Because the KV slot stays pinned for the whole session, we avoid repeatedly copying the repo into the KV cache, which would blow the budget.
+
+2. **Worker‑call phase** – After the repo is loaded, the agent issues many *short* sub‑tasks: “write a unit test for function X”, “refactor this import”, “run static analysis”. Each sub‑task adds only a few hundred tokens of prompt and a few thousand tokens of KV (the snippet being edited).  
+   *These are routed to Tier‑B.*  
+   Six parallel 120 K slots let the agent interleave dozens of such calls without queuing, keeping latency low.
+
+3. **Dynamic switching** – If a worker call suddenly needs more context (e.g., the agent decides to fetch a larger file from the repo), the dispatcher can *promote* the request to Tier‑A, pre‑empting the oldest 400 K job if necessary. Conversely, when the repo context is no longer needed, its Tier‑A slot can be released back to the pool for small tasks.
+
+---
+
+### Benefits
+
+| **Benefit** | **Explanation** |
+|-------------|-----------------|
+| **Predictable KV usage** | The two thresholds (≈ 180 k for Tier‑A, ≤ 120 k for Tier‑B) are derived from the hard KV budget (2 × 400 k + 6 × 120 k). No request can accidentally overflow the KV memory because the dispatcher enforces the limit before admission. |
+| **Maximises concurrency** | While two heavyweight jobs occupy the only large slots, the remaining six small slots can still host many lightweight jobs, giving a total of up to **8 concurrent KV sessions** – the maximum the hardware permits. |
+| **Low latency for the majority of work** | Most agentic coding steps are short edits; serving them from the 120 k pool avoids the queuing delay that would occur if all traffic were forced through the 400 k pool. |
+| **Graceful degradation** | If the repo context grows beyond what a single 400 k slot can hold (e.g., > 380 k tokens), the dispatcher can split the repo across two Tier‑A slots and have the agent stitch them together via a *context‑merge* sub‑routine. This is a fallback that still respects the KV budget. |
+| **Simple implementation** | The dispatcher only needs to inspect the token count of the incoming request and maintain two LRU queues. No complex reinforcement‑learning policy or external scheduler is required. |
+
+---
+
+### Edge cases & mitigations
+
+| **Scenario** | **Handling** |
+|--------------|--------------|
+| *Burst of many medium‑size calls (≈ 150 k tokens each)* | They will be classified as Tier‑A (because > 180 k threshold is not met, but they still need > 120 k). The dispatcher can *batch* several of them into a single KV slot by merging their prompts before encoding, reducing the number of occupied slots. |
+| *Long‑running repo edit that temporarily inflates KV usage* | The dispatcher monitors live KV consumption; if a Tier‑A job spikes above 380 k, it automatically evicts the oldest Tier‑A job (or splits the repo) to keep the slot within limits. |
+| *All six Tier‑B slots become full while a Tier‑A job is still active* | The dispatcher can *downgrade* some low‑priority Tier‑B jobs (e.g., “run lint”) to a later batch, freeing a slot for the higher‑priority repo work. Priority flags can be attached to each request. |
+
+---
+
+### Summary
+
+- **Two‑tier KV‑aware dispatcher** guarantees that any request fits within the hard KV budget (2 × 400 k + 6 × 120 k).  
+- Large, repo‑heavy agentic steps occupy the scarce 400 k slots, preserving their KV state for the whole multi‑step session.  
+- Short, frequent worker calls are packed into the abundant 120 k slots, achieving high concurrency and low latency.  
+- Simple LRU admission/eviction per tier provides deterministic behavior without extra infrastructure.
+
+**Confidence: 9** (high confidence – the constraints are explicit, the token‑count thresholds are derived directly from the KV budget, and the described LRU dispatch mechanism is a standard, provably safe way to stay within those limits.)

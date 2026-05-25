@@ -1,0 +1,66 @@
+We
+**Answer:** Yes. In every tournament on 12 players there is a set of four players that can be ordered so that each player beats all the players that come after him (or, equivalently, a set of four players that can be ordered so that each loses to all the players that come after him).
+
+---
+
+### Why this is true  
+
+The statement is a special case of a classical result in Ramsey theory for tournaments, often called the **Erdős–Moser theorem**.  
+It says:
+
+> For every integer \(k\ge 1\) there is a number \(T(k)\) such that every tournament on at least \(T(k)\) vertices contains a *transitive* subtournament of size \(k\). Moreover,
+> \[
+> T(k)\le 2^{\,k-1}.
+> \]
+
+A *transitive* subtournament of size \(k\) is exactly a set of \(k\) vertices that can be labelled
+\(v_{1},v_{2},\dots ,v_{k}\) so that every edge goes from the earlier vertex to the later one:
+\(v_i\to v_j\) whenever \(i<j\).  
+If the edges go the opposite way, we simply reverse the labelling; that gives the “each lost to all later players’’ version required in the problem.
+
+---
+
+#### Sketch of the proof for \(k=4\)
+
+Take \(k=4\). The bound \(2^{k-1}=2^{3}=8\) tells us that **any** tournament with at least 8 vertices already forces a transitive subtournament of size 4. Since our tournament has 12 > 8 vertices, the conclusion follows immediately.
+
+For completeness we give the short inductive argument that yields the bound \(2^{k-1}\).
+
+*Base.* For \(k=1\) the statement is trivial.
+
+*Induction step.* Assume every tournament on \(2^{k-2}\) vertices contains a transitive subtournament of size \(k-1\).  
+Consider a tournament \(D\) on \(2^{k-1}\) vertices and pick any vertex \(x\).
+
+Let  
+
+* \(A\) = set of vertices that \(x\) beats (out‑neighbours of \(x\)),  
+* \(B\) = set of vertices that beat \(x\) (in‑neighbours of \(x\)).
+
+Because \(|A|+|B|=2^{k-1}-1\), at least one of the two sets has size \(\ge 2^{k-2}\).  
+
+* If \(|A|\ge 2^{k-2}\), apply the induction hypothesis to the subtournament induced by \(A\); it contains a transitive set \(\{v_{1},\dots ,v_{k-1}\}\) with all edges from earlier to later. Since \(x\) beats every vertex of \(A\), adding \(x\) in front gives a transitive set of size \(k\): \(x,v_{1},\dots ,v_{k-1}\).
+
+* If \(|B|\ge 2^{k-2}\), the same argument works with the roles of “beats’’ and “loses to’’ reversed: the induction gives a transitive set inside \(B\), and we place \(x\) after it.
+
+Thus every tournament on \(2^{k-1}\) vertices has a transitive subtournament of size \(k\). ∎
+
+---
+
+### Applying it to 12 players
+
+Set \(k=4\). The theorem guarantees a transitive subtournament of size 4 in any tournament with at least \(2^{3}=8\) vertices. Our tournament has 12 vertices, so it certainly contains such a set.
+
+Consequently, there is a group of four players that can be ordered as  
+
+\[
+p_{1}\to p_{2}\to p_{3}\to p_{4},
+\]
+
+meaning \(p_{1}\) beats \(p_{2},p_{3},p_{4}\); \(p_{2}\) beats \(p_{3},p_{4}\); and \(p_{3}\) beats \(p_{4}\).  
+Reading the order backwards gives the alternative description “each lost to all later players”.
+
+Hence the required configuration **must** exist in every possible outcome of the tournament.
+
+---
+
+**Confidence:** 9 (the result is a well‑known theorem; the reasoning above is complete and does not rely on unproved conjectures.)

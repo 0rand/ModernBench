@@ -1,0 +1,70 @@
+### Verifying the Premise
+The premise states that in a diploid population under Hardy-Weinberg equilibrium, a fully recessive disease affects 1 in 10,000 individuals. This is a standard setup for applying the Hardy-Weinberg principle, where:
+- The frequency of the homozygous recessive genotype (affected individuals) is \( q^2 = \frac{1}{10,000} \).
+- The population is diploid, meaning each individual has two copies of the gene.
+- The population is under Hardy-Weinberg equilibrium, implying no evolutionary forces (mutation, selection, migration, genetic drift) or non-random mating are acting on the population.
+
+From this, we can derive \( q \), the frequency of the recessive allele:
+\[ q = \sqrt{\frac{1}{10,000}} = \frac{1}{100} \]
+
+The frequency of the dominant allele \( p \) is:
+\[ p = 1 - q = 1 - \frac{1}{100} = \frac{99}{100} \]
+
+### Assumptions Used
+1. **Hardy-Weinberg Equilibrium**: The population is large, there is no mutation, migration, selection, or genetic drift, and mating is random.
+2. **Fully Recessive Disease**: The disease only manifests in individuals with the homozygous recessive genotype (\( aa \)), and heterozygotes (\( Aa \)) and homozygotes (\( AA \)) are unaffected.
+3. **Random Mating**: The parents are randomly selected from the population, and their genotypes are independent of each other.
+
+### Calculating the Probability
+We are asked to find the probability that the child of two unaffected individuals is affected. Since the disease is fully recessive, the child will be affected only if they inherit the recessive allele from both parents, i.e., the child must have the genotype \( aa \).
+
+#### Step 1: Genotype Frequencies of Unaffected Parents
+Unaffected individuals can be either:
+- Homozygous dominant (\( AA \)) with frequency \( p^2 \).
+- Heterozygous (\( Aa \)) with frequency \( 2pq \).
+
+The total frequency of unaffected individuals is:
+\[ p^2 + 2pq = 1 - q^2 = 1 - \frac{1}{10,000} \approx 1 \]
+
+But more precisely, the proportion of unaffected individuals who are \( AA \) is:
+\[ \frac{p^2}{p^2 + 2pq} = \frac{p^2}{1 - q^2} \]
+
+Similarly, the proportion of unaffected individuals who are \( Aa \) is:
+\[ \frac{2pq}{p^2 + 2pq} = \frac{2pq}{1 - q^2} \]
+
+#### Step 2: Probability of Both Parents Being Carriers (\( Aa \))
+The probability that an unaffected individual is a carrier (\( Aa \)) is:
+\[ \frac{2pq}{1 - q^2} \]
+
+Since \( q = \frac{1}{100} \), \( q^2 = \frac{1}{10,000} \), and \( 1 - q^2 \approx 1 \), this simplifies to:
+\[ 2pq \approx 2 \times \frac{99}{100} \times \frac{1}{100} = \frac{198}{10,000} = 0.0198 \]
+
+#### Step 3: Probability of Child Being Affected Given Both Parents Are Carriers
+If both parents are carriers (\( Aa \times Aa \)), the probability that their child is affected (\( aa \)) is:
+\[ \frac{1}{4} \]
+
+#### Step 4: Total Probability
+The total probability that the child is affected is the product of:
+1. The probability that both parents are carriers.
+2. The probability that the child is affected given both parents are carriers.
+
+Thus:
+\[ P(\text{child affected}) = \left( \frac{2pq}{1 - q^2} \right)^2 \times \frac{1}{4} \]
+
+Substituting the values:
+\[ P(\text{child affected}) \approx (0.0198)^2 \times \frac{1}{4} \]
+\[ P(\text{child affected}) \approx 0.000392 \times 0.25 \]
+\[ P(\text{child affected}) \approx 0.000098 \]
+
+This is approximately \( \frac{1}{10,204} \).
+
+### Final Answer
+The probability that the child of two unaffected random individuals is affected by the fully recessive disease is approximately \( \frac{1}{10,204} \).
+
+**Assumptions:**
+1. The population is under Hardy-Weinberg equilibrium.
+2. The disease is fully recessive.
+3. Mating is random.
+4. The population is large enough that sampling does not affect allele frequencies.
+
+**Confidence:** High

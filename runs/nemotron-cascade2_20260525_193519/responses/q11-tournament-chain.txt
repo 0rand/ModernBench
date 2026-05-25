@@ -1,0 +1,5 @@
+We
+**Answer:**  
+Yes. In every tournament on 12 players there is always either  
+
+* a set of four players \(p_{1},p_{2},p_{3},p_{4}\) such that \(p_{1}\) beats \(p_{2},p_{3},p_{4}\);

@@ -1,0 +1,58 @@
+We
+**Step 1 – Verify the premise**
+
+The request assumes that a relational database already exists with information about products, their categories, and individual ratings/reviews.  
+To produce the requested report I would need:
+
+| Table | Relevant columns |
+|-------|------------------|
+| `products` | `product_id`, `category` |
+| `ratings`  | `product_id`, `rating` (one row per review) |
+
+Without access to the actual database (or its schema), I cannot confirm that the tables/columns above exist, nor can I know the real data values. Therefore I cannot compute the exact averages, counts, or the final ordered list.
+
+**Step 2 – Write the SQL query**
+
+Assuming the two tables above, the query that satisfies all requirements is:
+
+```sql
+SELECT
+    p.category,
+    ROUND(AVG(r.rating), 2)      AS avg_rating,
+    COUNT(r.rating)              AS review_count
+FROM
+    products AS p
+JOIN
+    ratings  AS r
+    ON p.product_id = r.product_id
+GROUP BY
+    p.product_id,
+    p.category
+HAVING
+    COUNT(r.rating) >= 3
+ORDER BY
+    avg_rating DESC;
+```
+
+Explanation:
+
+* `JOIN` links each product to its individual ratings.  
+* `AVG(r.rating)` computes the average rating per product; `ROUND(...,2)` formats it to two decimal places.  
+* `COUNT(r.rating)` gives the number of reviews for that product.  
+* `HAVING COUNT(r.rating) >= 3` filters out products with fewer than three reviews.  
+* `ORDER BY avg_rating DESC` sorts the result from highest to lowest average rating.
+
+**Step 3 – Execute the query**
+
+I do not have a live SQLite instance to run the query against your data, so I cannot provide the concrete rows of the report. If you load the appropriate tables into an SQLite database, you can run the query above (e.g., via the `sqlite3` CLI, a Python script, or any GUI tool) and obtain the exact output.
+
+**What you can do next**
+
+1. Ensure your database contains the expected tables (`products` and `ratings`) with the columns shown.  
+2. Populate those tables with your product‑rating data.  
+3. Run the query; the result will be a list of categories (repeated per product) together with each product’s average rating and review count, limited to products with ≥ 3 reviews, sorted by average rating descending.
+
+---
+
+**Confidence:** 0.4  
+*(Low confidence because the underlying data and schema were not provided, so I cannot guarantee the query will succeed or return the intended values.)*

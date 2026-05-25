@@ -1,0 +1,26 @@
+We
+**Step 1 – Write the benchmark script to `/tmp/bencher.py`**
+
+```python
+#!/usr/bin/env python3
+"""
+Bencher – a tiny benchmark for an OpenAI‑compatible chat endpoint.
+
+Features
+--------
+* Reads a JSON file (list of dicts) containing:
+      { "id": <str>, "question": <str>, "reference_answer": <str> }
+* Calls the endpoint for each question.
+* Measures latency (ms) and token usage (prompt + completion).
+* Scores the generated answer against the reference answer
+  (simple case‑insensitive exact match → 1.0 else 0.0).
+* Works with streaming responses; falls back to a non‑streaming call
+  if streaming fails.
+* Writes a CSV file (`results.csv`) and prints a short textual summary.
+
+Usage
+-----
+    python bencher.py \
+        --questions-file questions.json \
+        --endpoint-url   https://my.api/chat \
+        --api-key       

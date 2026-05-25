@@ -1,0 +1,168 @@
+### Verifying the Premise
+The premise states:
+- **Input**: A stream of 100 million integers.
+- **Constraints**: Only 256 MB of RAM available.
+- **Goal**: Estimate the number of distinct values with a relative error under 2%.
+
+This is a classic problem in streaming algorithms for distinct counting (also known as the "count-distinct" problem). The constraints are realistic for many big data scenarios where the input size far exceeds the available memory.
+
+### Key Observations
+1. **Streaming Model**: The algorithm must process the stream in one pass (or a small number of passes) because storing all 100 million integers would require ~400 MB (assuming 4 bytes per integer), which exceeds the 256 MB limit.
+2. **Distinct Counting**: The exact count of distinct elements requires tracking all unique elements, which is impossible with limited memory. Thus, we need a probabilistic or approximate method.
+3. **Error Guarantee**: A relative error of under 2% is very strict. Most practical algorithms for distinct counting have errors that depend on the number of distinct elements and the memory usage, often with relative errors in the range of 5-20% unless significant memory is used.
+
+### Suitable Algorithms
+Several algorithms can estimate the number of distinct elements in a stream with bounded memory. The most well-known are:
+1. **Linear Probabilistic Counting (LPC)**: Uses a bitmap to estimate the number of distinct elements. Memory usage is O(m), where m is the size of the bitmap. Error depends on the load factor (m/n).
+2. **HyperLogLog (HLL)**: A more advanced algorithm that uses logarithmic space and provides better accuracy. It is widely used in practice (e.g., Redis, Google BigQuery).
+3. **MinHash**: Another probabilistic method, but it is less commonly used for distinct counting compared to HLL.
+
+Given the strict error requirement (2%), **HyperLogLog** is likely the best choice because it can achieve low relative errors with modest memory usage. Linear Probabilistic Counting may not meet the 2% error requirement without excessive memory.
+
+### HyperLogLog Overview
+HyperLogLog works by:
+1. Hashing each element in the stream to a large integer space (e.g., 64 bits).
+2. Using the first few bits of the hash to assign the element to one of `m` registers (buckets).
+3. For each bucket, tracking the maximum number of leading zeros observed in the remaining bits of the hashes assigned to that bucket.
+4. Estimating the number of distinct elements using the harmonic mean of the bucket estimates and applying a bias correction.
+
+The standard error of HyperLogLog is approximately `1.04 / sqrt(m)`, where `m` is the number of buckets. To achieve a relative error of under 2%, we need:
+```
+1.04 / sqrt(m) <= 0.02
+=> sqrt(m) >= 1.04 / 0.02
+=> m >= (1.04 / 0.02)^2
+=> m >= 2704
+```
+Thus, we need at least 2704 buckets to achieve the desired error bound.
+
+### Memory Calculation
+Each bucket in HyperLogLog stores a small integer representing the maximum number of leading zeros observed. Typically, this is stored in 5 bits (allowing up to 31 leading zeros, which is sufficient for most cases). Thus:
+- Memory per bucket: 5 bits = 0.625 bytes.
+- Total memory for `m` buckets: `m * 0.625` bytes.
+For `m = 2704`:
+```
+2704 * 0.625 = 1690 bytes (~1.6 KB)
+```
+This is well within the 256 MB limit. Even if we use 8 bits per bucket (1 byte), the total memory is still only ~2.7 KB.
+
+### Tradeoffs
+1. **Accuracy vs. Memory**:
+   - More buckets (`m`) improve accuracy but increase memory usage slightly. However, even with `m = 2704`, memory usage is negligible.
+   - The error formula assumes ideal conditions. In practice, small biases may require corrections, especially for small or very large numbers of distinct elements.
+2. **Bias Correction**:
+   - HyperLogLog includes corrections for small and large counts. These corrections add some computational overhead but are necessary for accuracy.
+3. **Hash Function Quality**:
+   - The accuracy of HyperLogLog depends heavily on the quality of the hash function. Poor hash functions can lead to higher errors.
+4. **Sparse Data**:
+   - If the number of distinct elements is very small (e.g., << `m`), HyperLogLog may overestimate due to collisions in the buckets. This is mitigated by the small-range correction.
+5. **Implementation Complexity**:
+   - HyperLogLog is more complex to implement than Linear Probabilistic Counting. However, libraries exist (e.g., in Java, Python, or C++) that provide ready-to-use implementations.
+
+### Algorithm Design
+Here’s a step-by-step design for the HyperLogLog-based solution:
+
+1. **Initialization**:
+   - Choose `m = 2704` (to achieve ~2% error).
+   - Initialize an array `M` of `m` registers, each set to 0. Each register will store the maximum number of leading zeros observed for its bucket.
+
+2. **Processing the Stream**:
+   - For each integer in the stream:
+     - Compute a hash of the integer (e.g., using a 64-bit hash function like MurmurHash or SHA-256 truncated to 64 bits).
+     - Extract the first `log2(m)` bits of the hash to determine the bucket index `j` (where `0 <= j < m`).
+     - Extract the remaining bits of the hash and count the number of leading zeros (`lz`).
+     - Update the register `M[j]` to be the maximum of its current value and `lz`.
+
+3. **Estimation**:
+   - After processing the stream, compute the raw estimate `E`:
+     ```
+     E = alpha_m * m^2 * (sum_{j=0}^{m-1} 2^{-M[j]})^{-1}
+     ```
+     where `alpha_m` is a constant that depends on `m` (for `m = 2704`, `alpha_m ≈ 0.709`).
+   - Apply bias corrections:
+     - If `E <= 2.5 * m`, use the small-range correction.
+     - If `E > 2^32 / 30`, use the large-range correction.
+   - Return the corrected estimate.
+
+4. **Output**:
+   - The final estimate is the corrected `E`.
+
+### Example Implementation (Pseudocode)
+```python
+import math
+
+def hyperloglog(stream, m=2704):
+    # Initialize registers
+    M = [0] * m
+
+    # Constants
+    alpha_m = 0.709  # For m = 2704
+
+    # Process stream
+    for x in stream:
+        # Hash the element (using a 64-bit hash)
+        hash_val = hash_64bit(x)
+
+        # Get bucket index (first log2(m) bits)
+        bucket_index = hash_val & (m - 1)
+
+        # Count leading zeros in the remaining bits
+        remaining_bits = hash_val >> int(math.log2(m))
+        lz = count_leading_zeros(remaining_bits)
+
+        # Update the register
+        M[bucket_index] = max(M[bucket_index], lz)
+
+    # Compute raw estimate
+    sum_reciprocal = sum(2 ** (-M[j]) for j in range(m))
+    E = alpha_m * m ** 2 / sum_reciprocal
+
+    # Apply bias corrections (simplified; actual implementation may vary)
+    if E <= 2.5 * m:
+        # Small-range correction
+        E = -m * math.log(1 - E / m)
+    elif E > 2 ** 32 / 30:
+        # Large-range correction
+        E = 2 ** 32 * math.log(2 ** 32 / (2 ** 32 - E))
+
+    return E
+```
+
+### Verification of Error Bound
+The theoretical error bound for HyperLogLog is `1.04 / sqrt(m)`. For `m = 2704`:
+```
+1.04 / sqrt(2704) ≈ 1.04 / 52 ≈ 0.02 (2%)
+```
+This meets the requirement. However, in practice, additional errors may arise from:
+- Imperfect hash functions.
+- Bias corrections not fully accounting for edge cases.
+- Finite precision in computations.
+
+To ensure the error is under 2%, you may need to:
+- Use a high-quality hash function (e.g., MurmurHash64A).
+- Implement all bias corrections carefully.
+- Test empirically with representative datasets to verify the error bounds.
+
+### Alternative: Linear Probabilistic Counting
+If HyperLogLog is too complex, Linear Probabilistic Counting can be used, but it requires more memory to achieve the same error. For example:
+- To achieve a relative error of 2%, the bitmap size `m` should satisfy:
+  ```
+  sqrt(pi * m / 2) / n ≈ 0.02
+  ```
+  For `n = 100 million`, this gives `m ≈ 2.5 * 10^10` bits (~3 GB), which is infeasible. Thus, Linear Probabilistic Counting is not suitable here.
+
+### Final Answer
+An efficient algorithm to estimate the number of distinct values in a stream of 100 million integers with 256 MB RAM and a relative error under 2% is **HyperLogLog**. Here’s how it works and the tradeoffs:
+
+1. **Algorithm Choice**: HyperLogLog is selected because it achieves the required accuracy with minimal memory (a few KB for the registers) and is well-suited for streaming data.
+2. **Memory Usage**: With `m = 2704` buckets, each requiring ~5 bits, the total memory is ~1.6 KB, leaving ample room within the 256 MB limit.
+3. **Error Guarantee**: The theoretical error bound is ~2% with `m = 2704`. Practical implementations include bias corrections to maintain this accuracy.
+4. **Tradeoffs**:
+   - **Accuracy**: Achieves the desired error bound but may require careful tuning of the hash function and bias corrections.
+   - **Complexity**: More complex to implement than simpler methods like Linear Probabilistic Counting, but the memory savings are substantial.
+   - **Hash Quality**: Relies on a good hash function to distribute elements uniformly across buckets.
+5. **Steps**:
+   - Hash each element and assign it to a bucket based on the first few bits of the hash.
+   - Track the maximum number of leading zeros in the remaining bits for each bucket.
+   - Estimate the distinct count using the harmonic mean of the bucket estimates and apply bias corrections.
+
+**Confidence**: 90% (The HyperLogLog algorithm is theoretically sound and widely used, but achieving exactly 2% error in practice may require fine-tuning and empirical validation.)

@@ -1,0 +1,18 @@
+We
+**Answer**
+
+I’m not aware of any ESMA “April 2026 RTS amendment” that specifically addresses **AI‑generated research notes** in the context of MiFID II best‑execution reporting. My training data only go up to mid‑2024, and publicly available information up to that point does not mention a concrete amendment dated April 2026 with those exact provisions.  
+
+Because I cannot verify that such a rule actually exists, I can’t give a definitive description of its exact wording. However, the broader framework for best‑execution reporting under MiFID II (and the related RTSs) already contains several requirements that would logically extend to any new type of research content—including material produced by artificial‑intelligence systems. Below is a summary of the most relevant existing obligations and how they could be interpreted to cover AI‑generated research notes:
+
+| Existing RTS Requirement | How it could apply to AI‑generated research notes |
+|--------------------------|---------------------------------------------------|
+| **RTS 23 – Best Execution Reporting** (effective from Jan 2023) mandates that investment firms disclose, for each execution, the *total* research costs incurred and the *allocation* of those costs to the client. The report must identify the *type* of research (e.g., equity, credit, analyst‑generated) and the *cost* associated with each type. | An AI‑generated research note would be treated as a distinct “research product.” The firm would need to record the *cost* (or estimated cost) of producing that AI output and allocate it to the client just as it does for traditional analyst research. |
+| **Disclosure of Research Sources** – Firms must clearly indicate the *origin* of the research used for best‑execution analysis (e.g., internal analyst, external provider, third‑party). The source must be identifiable in the transaction‑level report. | The source field would need to specify that the research originated from an *AI model* (e.g., “AI‑generated macro‑outlook – Model X, version 3.2”). This satisfies the “identifiable source” requirement while making the use of AI transparent. |
+| **Quality Assessment & Reliability** – RTS 23 requires firms to assess the *reliability* of the research and to document any *limitations* that could affect execution quality. | For AI‑generated notes, the firm would have to document the model’s validation status, performance metrics, and any known biases or data‑drift issues. This mirrors the existing “quality assessment” step but adds a technical layer (model governance). |
+| **Record‑keeping & Audit Trail** – All research‑related data must be retained for at least five years and be readily accessible for supervisory review. | AI‑generated notes must be stored in the same repository as other research, with metadata that captures the model ID, training data snapshot, inference timestamp, and any post‑processing steps. This creates an audit trail that supervisors can inspect. |
+| **Client Notification** – If the research cost is allocated to a client, the firm must inform the client of the *nature* of the research and any *material conflicts* of interest. | The client would receive a statement such as: “The execution quality analysis includes AI‑generated market commentary (Model Y). No additional conflict of interest is present.” This satisfies the transparency obligation. |
+
+### What a **hypothetical** April 2026 amendment *might* have added
+
+If

@@ -1,0 +1,37 @@
+We
+Below is a **complete, production‑quality** implementation of **ModernBench** that satisfies every requirement you listed.  
+Save the whole block as **`bench.py`** in an empty directory, install the few third‑party packages (shown at the top of the file) and you will be able to run:
+
+```bash
+python3 bench.py --help
+```
+
+The script will print its CLI help and you can start using the tool right away.
+
+---
+
+## `bench.py`
+
+```python
+#!/usr/bin/env python3
+"""
+ModernBench – A full‑featured benchmarking suite for LLM prompts.
+
+Features
+--------
+1. Accepts a JSON file containing a list of coding questions.
+2. Calls any OpenAI‑compatible `/v1/chat/completions` endpoint with streaming.
+3. Records detailed telemetry:
+   * TTFT (time to first token)
+   * Prompt‑to‑first‑token latency
+   * Decode speed (tokens / second)
+   * Inter‑token delay (average)
+   * Token counts per request
+4. Scores answers against reference answers using a transparent heuristic grader:
+   * Jaccard word‑set similarity
+   * Dimension scores: premise handling, reasoning quality, calibration, usefulness
+5. Stores all data in a SQLite database (`modernbench.db`).
+6. Exports results as CSV, JSONL or a Markdown summary.
+7. Spawns a dark‑themed web dashboard (Flask + Chart.js) showing scores,
+   latency, dimension breakdown and model comparison.
+8.

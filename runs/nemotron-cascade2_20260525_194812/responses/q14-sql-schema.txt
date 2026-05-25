@@ -1,0 +1,8 @@
+We
+{
+  "tool": "sqlite",
+  "arguments": {
+    "database": "test.db",
+    "sql": "SELECT name, sql FROM sqlite_master WHERE type='table' ORDER BY name;"
+  }
+}

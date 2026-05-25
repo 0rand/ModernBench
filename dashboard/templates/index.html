@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ModernBench Dashboard</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>ModernBench</h1>
+    <span class="subtitle">LLM Benchmark Dashboard</span>
+  </header>
+
+  <div class="container">
+    <div class="run-selector">
+      <label for="run-select">Select Benchmark Run:</label>
+      <select id="run-select">
+        <option value="">-- Select a run --</option>
+        {% for run in runs %}
+        <option value="{{ run.id }}">{{ run.model }} @ {{ run.url }} ({{ run.timestamp[:19] }}) - {{ run.status }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div id="dashboard-content">
+      <div class="no-data">Select a benchmark run to view results.</div>
+    </div>
+  </div>
+
+  <script>
+    const chartInstances = {};
+
+    function destroyCharts() {
+      Object.values(chartInstances).forEach(c => c.destroy());
+      for (const k in chartInstances) delete chartInstances[k];
+    }
+
+    function renderDashboard(runId) {
+      destroyCharts();
+      const container = document.getElementById('dashboard-content');
+      container.innerHTML = '<div class="loading">Loading results...</div>';
+
+      Promise.all([
+        fetch('/api/results/' + runId).then(r => r.json()),
+        fetch('/api/scores/' + runId).then(r => r.json())
+      ]).then(([resultsData, scoresData]) => {
+        const run = resultsData.run;
+        const results = resultsData.results;
+        if (!results || results.length === 0) {
+          container.innerHTML = '<div class="no-data">No results for this run.</div>';
+          return;
+        }
+
+        const overallScores = results.map(r => r.overall_score);
+        const avgScore = (overallScores.reduce((a, b) => a + b, 0) / overallScores.length).toFixed(4);
+        const avgTTFT = (results.reduce((a, r) => a + (r.ttft_ms || 0), 0) / results.length).toFixed(1);
+        const avgDecode = (results.reduce((a, r) => a + (r.decode_tps || 0), 0) / results.length).toFixed(1);
+        const avgPrompt = (results.reduce((a, r) => a + (r.prompt_tps || 0), 0) / results.length).toFixed(1);
+        const totalTokens = results.reduce((a, r) => a + (r.total_tokens || 0), 0);
+
+        const dimLabels = ['Jaccard', 'Premise', 'Reasoning', 'Calibration', 'Usefulness'];
+        const dimKeys = ['jaccard_score', 'premise_score', 'reasoning_score', 'calibration_score', 'usefulness_score'];
+        const dimAvgs = dimKeys.map(k => (results.reduce((a, r) => a + (r[k] || 0), 0) / results.length).toFixed(4));
+
+        let html = '';
+        html += '<div class="stats-grid">';
+        html += '<div class="stat-card"><div class="label">Questions</div><div class="value">' + results.length + '</div></div>';
+        html += '<div class="stat-card"><div class="label">Avg Score</div><div class="value">' + avgScore + '</div></div>';
+        html += '<div class="stat-card"><div class="label">Avg TTFT (ms)</div><div class="value">' + avgTTFT + '</div></div>';
+        html += '<div class="stat-card"><div class="label">Avg Decode (tok/s)</div><div class="value">' + avgDecode + '</div></div>';
+        html += '<div class="stat-card"><div class="label">Avg Prompt (tok/s)</div><div class="value">' + avgPrompt + '</div></div>';
+        html += '<div class="stat-card"><div class="label">Total Tokens</div><div class="value">' + totalTokens + '</div></div>';
+        html += '</div>';
+
+        html += '<div class="charts-grid">';
+        html += '<div class="chart-card"><h3>Score Distribution</h3><canvas id="score-dist"></canvas></div>';
+        html += '<div class="chart-card"><h3>Latency vs Tokens</h3><canvas id="latency-scatter"></canvas></div>';
+        html += '<div class="chart-card"><h3>Dimension Scores</h3><canvas id="dim-chart"></canvas></div>';
+        html += '<div class="chart-card"><h3>TTFT per Question</h3><canvas id="ttft-chart"></canvas></div>';
+        html += '</div>';
+
+        html += '<div class="results-table"><h3>Per-Question Results</h3>';
+        html += '<table><thead><tr>';
+        html += '<th>#</th><th>Q ID</th><th>Category</th><th>Question</th><th>Jaccard</th><th>Premise</th><th>Reasoning</th><th>Calibration</th><th>Usefulness</th><th>Overall</th><th>TTFT(ms)</th><th>Decode(tok/s)</th><th>Tokens</th>';
+        html += '</tr></thead><tbody>';
+        results.forEach((r, i) => {
+          html += '<tr>';
+          html += '<td>' + (i + 1) + '</td>';
+          html += '<td>' + r.question_id + '</td>';
+          html += '<td>' + (r.category || '-') + '</td>';
+          html += '<td>' + (r.question_text || '').substring(0, 60) + '</td>';
+          html += '<td>' + (r.jaccard_score || 0).toFixed(4) + '</td>';
+          html += '<td>' + (r.premise_score || 0).toFixed(4) + '</td>';
+          html += '<td>' + (r.reasoning_score || 0).toFixed(4) + '</td>';
+          html += '<td>' + (r.calibration_score || 0).toFixed(4) + '</td>';
+          html += '<td>' + (r.usefulness_score || 0).toFixed(4) + '</td>';
+          html += '<td>' + (r.overall_score || 0).toFixed(4) + '</td>';
+          html += '<td>' + (r.ttft_ms || 0).toFixed(1) + '</td>';
+          html += '<td>' + (r.decode_tps || 0).toFixed(1) + '</td>';
+          html += '<td>' + (r.total_tokens || 0) + '</td>';
+          html += '</tr>';
+        });
+        html += '</tbody></table></div>';
+
+        container.innerHTML = html;
+
+        const bucketCounts = new Array(10).fill(0);
+        overallScores.forEach(s => {
+          const idx = Math.min(9, Math.floor(s * 10));
+          bucketCounts[idx]++;
+        });
+        const bucketLabels = [];
+        for (let i = 0; i < 10; i++) {
+          bucketLabels.push((i / 10).toFixed(1) + '-' + ((i + 1) / 10).toFixed(1));
+        }
+        chartInstances.scoreDist = new Chart(document.getElementById('score-dist'), {
+          type: 'bar',
+          data: {
+            labels: bucketLabels,
+            datasets: [{
+              label: 'Count',
+              data: bucketCounts,
+              backgroundColor: 'rgba(233, 69, 96, 0.7)',
+              borderColor: '#e94560',
+              borderWidth: 1
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { title: { display: true, text: 'Score Range', color: '#888' }, ticks: { color: '#888' } },
+              y: { title: { display: true, text: 'Count', color: '#888' }, ticks: { color: '#888' }, beginAtZero: true }
+            }
+          }
+        });
+
+        const scatterData = results.filter(r => r.ttft_ms && r.completion_tokens).map(r => ({
+          x: r.completion_tokens,
+          y: r.ttft_ms
+        }));
+        chartInstances.latencyScatter = new Chart(document.getElementById('latency-scatter'), {
+          type: 'scatter',
+          data: {
+            datasets: [{
+              label: 'Questions',
+              data: scatterData,
+              backgroundColor: 'rgba(233, 69, 96, 0.7)'
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { title: { display: true, text: 'Completion Tokens', color: '#888' }, ticks: { color: '#888' } },
+              y: { title: { display: true, text: 'TTFT (ms)', color: '#888' }, ticks: { color: '#888' } }
+            }
+          }
+        });
+
+        chartInstances.dimChart = new Chart(document.getElementById('dim-chart'), {
+          type: 'radar',
+          data: {
+            labels: dimLabels,
+            datasets: [{
+              label: 'Average',
+              data: dimAvgs,
+              backgroundColor: 'rgba(233, 69, 96, 0.2)',
+              borderColor: '#e94560',
+              borderWidth: 2,
+              pointBackgroundColor: '#e94560'
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+              r: {
+                beginAtZero: true,
+                max: 1,
+                ticks: { color: '#888', backdropColor: 'transparent', stepSize: 0.2 },
+                grid: { color: 'rgba(255,255,255,0.1)' },
+                pointLabels: { color: '#ccc' }
+              }
+            }
+          }
+        });
+
+        const ttftData = results.map(r => r.ttft_ms || 0);
+        const ttftLabels = results.map((r, i) => r.question_id || ('Q' + (i + 1)));
+        chartInstances.ttftChart = new Chart(document.getElementById('ttft-chart'), {
+          type: 'bar',
+          data: {
+            labels: ttftLabels,
+            datasets: [{
+              label: 'TTFT (ms)',
+              data: ttftData,
+              backgroundColor: 'rgba(15, 52, 96, 0.9)',
+              borderColor: '#0f3460',
+              borderWidth: 1
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { color: '#888' } },
+              y: { title: { display: true, text: 'ms', color: '#888' }, ticks: { color: '#888' }, beginAtZero: true }
+            }
+          }
+        });
+
+      }).catch(err => {
+        container.innerHTML = '<div class="no-data">Error loading data: ' + err.message + '</div>';
+      });
+    }
+
+    document.getElementById('run-select').addEventListener('change', function() {
+      const val = this.value;
+      if (val) {
+        renderDashboard(val);
+      } else {
+        destroyCharts();
+        document.getElementById('dashboard-content').innerHTML = '<div class="no-data">Select a benchmark run to view results.</div>';
+      }
+    });
+  </script>
+</body>
+</html>

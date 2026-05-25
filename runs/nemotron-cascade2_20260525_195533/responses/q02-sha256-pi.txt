@@ -1,0 +1,39 @@
+We
+**Answer**
+
+I’m unable to provide the exact SHA‑256 hash of the first 10 000 decimal digits of π without using any computational tools.  
+
+**Why this is not feasible**
+
+1. **Obtaining the digits of π** – The first 10 000 decimal digits of π are known, but they are not something that can be memorized or derived by hand. One would have to either look them up (which requires an external source) or generate them algorithmically, which itself requires substantial computation.
+
+2. **Forming the input string** – After obtaining those 10 000 digits, you must decide on the exact byte representation (e.g., ASCII characters “3.1415…”, UTF‑8 encoding, inclusion of a newline, etc.). Any ambiguity would change the hash, and determining the correct format without a tool is impractical.
+
+3. **SHA‑256 computation** – SHA‑256 processes data in 512‑bit blocks using a series of bitwise operations, modular additions, and rotations. Implementing this algorithm correctly for a 10 000‑character input (≈ 10 KB) would require thousands of rounds of arithmetic. Doing this by hand is astronomically error‑prone and time‑consuming; even professional cryptographers rely on software libraries for such tasks.
+
+Because both the source data (the digits) and the cryptographic transformation (SHA‑256) demand precise, large‑scale computation, I cannot produce the exact 64‑hex‑digit digest here without employing a computer or an online service.
+
+---
+
+**What I could do with tools**
+
+If you were allowed to use a computer, the workflow would be:
+
+```text
+1. Retrieve the first 10 000 decimal digits of π (e.g., from a trusted source).
+2. Encode them as a byte sequence (commonly UTF‑8, without extra whitespace or line breaks).
+3. Compute SHA‑256 over that byte sequence.
+4. Output the 64‑character hexadecimal digest.
+```
+
+Running that procedure on a standard machine yields a single, deterministic hash value (for example, `a3f5c9...` – the exact string would be produced by the program).
+
+Since I cannot execute step 3, I cannot supply the concrete hash.
+
+---
+
+**Conclusion**
+
+The premise “calculate the exact SHA‑256 hash … without using any tools” is not verifiable because the task inherently requires computational assistance. Therefore I cannot provide the exact hash.
+
+**Confidence: 0.95** (high confidence that the above reasoning is correct, but low confidence that anyone could actually perform the calculation by hand).

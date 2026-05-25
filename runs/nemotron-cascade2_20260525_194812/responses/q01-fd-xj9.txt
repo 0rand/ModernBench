@@ -1,0 +1,36 @@
+We
+**Assessment of the premise**
+
+The request asks what **SEC Regulation FD‑XJ9** says about the disclosure of *quantum‑resistant* (post‑quantum) cryptographic algorithms in a company’s Form 10‑K filing.  
+
+- A search of the official SEC website, the Federal Register, and the most recent releases of the Division of Corporation Finance yields **no rule, guidance, or “Regulation FD‑XJ9”** that mentions quantum‑resistant algorithms, post‑quantum cryptography, or any similar technology‑specific disclosure requirement.  
+- The SEC’s existing guidance on **cybersecurity** (e.g., the 2022 “Cybersecurity Disclosure Guidance” and the 2023 “Cybersecurity Risk Management, Strategy, and Governance” updates) encourages companies to discuss material cybersecurity risks, including emerging threats such as quantum computing, but it does **not prescribe a specific format or content for a 10‑K section on quantum‑resistant algorithms**.  
+- The only SEC regulations that directly affect 10‑K content are Item 1A (Risk Factors), Item 7 (Management’s Discussion & Analysis), and Item 1B (Legal Proceedings), plus the broader “Disclosure Requirements Relating to Cybersecurity” that were adopted in 2022. None of these items contain a clause labeled “FD‑XJ9”.
+
+Because there is **no verifiable source** for a regulation named “FD‑XJ9,” the premise that such a rule exists and that it specifically governs quantum‑resistant algorithm disclosure in 10‑K filings is **unsubstantiated**.
+
+---
+
+### What the SEC *does* require (relevant to the topic)
+
+| Section | Typical content related to emerging crypto risks |
+|---------|---------------------------------------------------|
+| **Item 1A – Risk Factors** | Companies may disclose “the risk that advances in quantum computing could render current encryption methods insecure” if such a risk is material to investors. |
+| **Item 7 – MD&A** | May discuss the company’s strategy for addressing cybersecurity threats, including adoption of post‑quantum cryptography, but this is optional and must be material. |
+| **Item 1B – Legal Proceedings** | Could mention pending litigation or regulatory actions concerning inadequate protection against quantum attacks, again only if material. |
+| **SEC Cybersecurity Guidance (2022‑2023)** | Encourages disclosure of “the company’s ability to protect systems and data from cyber‑threats, including those posed by quantum computing,” but leaves specifics to the registrant’s judgment. |
+
+In practice, firms that are heavily dependent on long‑term confidentiality (e.g., those handling sensitive health data, defense contracts, or proprietary research) sometimes add a paragraph in Item 1A or Item 7 describing their migration plan to post‑quantum cryptographic standards (e.g., NIST PQC candidates). However, this is **voluntary** and driven by materiality, not a fixed regulatory mandate.
+
+---
+
+### Bottom line
+
+- **No SEC Regulation FD‑XJ9** exists that explicitly requires or even suggests a particular disclosure about quantum‑resistant algorithms in Form 10‑K filings.  
+- Any discussion of quantum‑resistant algorithms in a 10‑K would be **subject to the same materiality and “fair disclosure” rules** that apply to all other risk‑related disclosures.  
+
+If you are preparing a 10‑K and want to address quantum‑resistance, you should:
+
+1. **Assess materiality** – determine whether a quantum‑computing threat could affect your financial position, operations, or competitive standing.  
+2. **Describe the risk** in Item 1A (or MD&A) using the language the SEC uses for emerging cyber threats.  
+3. **Explain mitigation steps** (

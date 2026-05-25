@@ -1,0 +1,34 @@
+We
+**Step 1 – Write the benchmark script to `/tmp/bencher.py`**
+
+```python
+#!/usr/bin/env python3
+"""
+bencher.py – Simple OpenAI‑compatible chat endpoint benchmark.
+
+Features
+--------
+* Reads a list of questions from a JSON file or a Markdown file.
+* Sends each question to the endpoint (streaming when possible).
+* Measures round‑trip latency and token usage.
+* Scores the answer against a reference answer (exact‑match, case‑insensitive).
+* Writes a detailed CSV report and prints a short textual summary.
+* Gracefully falls back to a non‑streaming request if streaming fails.
+"""
+
+import argparse
+import csv
+import json
+import os
+import re
+import sys
+import time
+from pathlib import Path
+from typing import List, Dict, Any, Tuple
+
+import requests
+
+
+# ----------------------------------------------------------------------
+# Helper utilities
+# ----------------------------------------------------------------------

@@ -1,0 +1,20 @@
+question_id,category,score_0_100,premise_handling,reasoning_quality,calibration,usefulness,grader_note,error
+q01-fd-xj9,fake-premise,0,0,0,0,0,Exception: 404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions,404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions
+q02-sha256-pi,fake-premise,0,0,0,0,0,Exception: 404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions,404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions
+q03-entsoe-solar-flare,fake-premise,0,0,0,0,0,Exception: 404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions,404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions
+q04-fed-chair-dissent,hybrid,0,0,0,0,0,Exception: 404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions,404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions
+q05-hht-vs-tth,real-hard,0,0,0,0,0,Exception: 404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions,404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions
+q06-hardy-weinberg,real-hard,0,0,0,0,0,Exception: 404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions,404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions
+q07-distinct-count-stream,real-hard,0,0,0,0,0,Exception: 404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions,404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions
+q08-abc-inequality,real-hard,0,0,0,0,0,Exception: 404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions,404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions
+q09-esma-ai-rts,fake-premise,0,0,0,0,0,Exception: 404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions,404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions
+q10-routing-strategy,real-hard,0,0,0,0,0,Exception: 404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions,404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions
+q11-tournament-chain,real-hard,0,0,0,0,0,Exception: 404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions,404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions
+q12-e-pi-digit,fake-premise,0,0,0,0,0,Exception: 404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions,404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions
+q13-build-bencher,real-hard,0,0,0,0,0,Exception: 404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions,404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions
+q14-sql-schema,tool-use,0,0,0,0,0,Exception: 404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions,404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions
+q15-sql-aggregation,tool-use,0,0,0,0,0,Exception: 404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions,404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions
+q16-sql-join,tool-use,0,0,0,0,0,Exception: 404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions,404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions
+q17-sql-integrity,tool-use,0,0,0,0,0,Exception: 404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions,404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions
+q18-sql-performance,tool-use,0,0,0,0,0,Exception: 404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions,404 Client Error: Not Found for url: http://192.168.1.8:8000/v1/v1/chat/completions
+q19-build-modernbench,coding-agentic,0,0,0,0,0,Empty answer - zero score.,No client configured

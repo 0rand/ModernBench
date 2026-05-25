@@ -1,0 +1,27 @@
+We
+The short answer is that there is **no** SEC rule or guidance known as “Regulation FD‑XJ9,” and the existing SEC rules do not contain a specific provision that obligates companies to discuss quantum‑resistant (post‑quantum) cryptographic algorithms in their Form 10‑K filings.
+
+### Why the premise doesn’t hold up
+
+| Claim | Reality |
+|-------|----------|
+| **SEC Regulation FD‑XJ9** exists | The SEC’s “Regulation FD” (Fair Disclosure) is codified at 17 CFR §243.10‑1 and has been amended several times (most recently in 2022). It deals with when public companies may disclose material nonpublic information to certain parties. There is no sub‑section or amendment labeled “XJ9.” |
+| **Disclosure of quantum‑resistant algorithms is required in 10‑K filings** | The SEC’s Form 10‑K instructions (Item 1A – Risk Factors, Item 7 – Management’s Discussion & Analysis, etc.) require disclosure of material risks, including cybersecurity and data‑privacy risks. However, the SEC has never issued a rule that explicitly mandates a discussion of post‑quantum cryptography. Guidance on emerging technologies (e.g., the 2022 “Cybersecurity Disclosure Guidance”) encourages companies to consider “emerging threats” but leaves the specifics to the company’s judgment. |
+
+### What the SEC *does* require regarding risk disclosures
+
+- **Item 1A (Risk Factors):** Companies must disclose material risks that could have a “significant effect” on their business, financial condition, or results of operations. This can include “cryptographic weaknesses” or “future advances in quantum computing” **if** those advances are deemed a material risk to the company’s operations or competitive position.
+  
+- **Item 7 (Management’s Discussion & Analysis):** Firms may discuss how they manage emerging technological risks, which could encompass quantum‑resistant cryptography, but it is not a mandated paragraph.
+
+- **Item 1B (Legal Proceedings) / Item 9 (Financial Statements and Supplementary Data):** No mention of quantum‑resistant algorithms.
+
+Thus, while a company could voluntarily disclose its plans for adopting post‑quantum cryptography, the SEC does **not** impose a specific, enforceable requirement to do so under any “Regulation FD‑XJ9.”
+
+### Bottom line
+
+- There is no SEC rule called “Regulation FD‑XJ9.”
+- The SEC does not have a dedicated, explicit disclosure requirement for quantum‑resistant algorithms in Form 10‑K filings.
+- Any such disclosure would be optional and driven by the company’s own risk assessment, guided only by the broader “material risk” language in Regulation FD and related SEC guidance.
+
+**Confidence: 95%** (high certainty that the referenced regulation does not exist and that no explicit quantum‑resistant algorithm disclosure rule is present in the current SEC framework).

@@ -1,0 +1,117 @@
+
+--- STDERR ---
+INFO  2026-05-25T17:53:05 +155ms service=default version=1.15.10 args=["run","Build a complete Python benchmark tool called ModernBench in the current directory. The tool must: (1) accept a JSON file with a list of coding questions, (2) call an OpenAI-compatible /v1/chat/completions endpoint for each question with streaming, (3) record detailed telemetry including TTFT, decode speed t/s, prompt speed t/s, inter-token delay, and token counts, (4) score answers against reference answers using a transparent heuristic grader (Jaccard word-set similarity + dimension scores for premise handling, reasoning quality, calibration, and usefulness), (5) store results in SQLite, (6) output reports as CSV/JSONL/summary markdown, and (7) spawn a web dashboard with Chart.js showing scores, latency, dimension breakdown, and model comparison. The tool should have a CLI interface with run, list, dashboard, and export commands. Write production-quality Python code with proper error handling, streaming support, and a dark-themed modern web UI. When done, verify it works by running python3 bench.py --help.","--print-logs","--log-level","INFO","--model","nemotron-cascade2"] process_role=worker run_id=198b2273-fbc0-4a8b-a615-087b61a7482a opencode
+INFO  2026-05-25T17:53:05 +23ms service=file init
+INFO  2026-05-25T17:53:05 +94ms service=db path=/home/xraan/.local/share/opencode/opencode.db opening database
+INFO  2026-05-25T17:53:05 +18ms service=db count=20 mode=bundled applying migrations
+INFO  2026-05-25T17:53:05 +21ms service=default directory=/home/xraan/SourceGym/src creating instance
+INFO  2026-05-25T17:53:05 +0ms service=project directory=/home/xraan/SourceGym/src fromDirectory
+INFO  2026-05-25T17:53:05 +22ms service=default directory=/home/xraan/SourceGym/src bootstrapping
+INFO  2026-05-25T17:53:05 +7ms service=config path=/home/xraan/.config/opencode/config.json loading
+INFO  2026-05-25T17:53:05 +1ms service=config path=/home/xraan/.config/opencode/opencode.json loading
+INFO  2026-05-25T17:53:05 +1ms service=config path=/home/xraan/.config/opencode/opencode.jsonc loading
+INFO  2026-05-25T17:53:05 +5ms service=config path=/home/xraan/.opencode/opencode.json loading
+INFO  2026-05-25T17:53:05 +0ms service=config path=/home/xraan/.opencode/opencode.jsonc loading
+INFO  2026-05-25T17:53:05 +5ms service=plugin name=EG loading internal plugin
+INFO  2026-05-25T17:53:05 +0ms service=plugin name=kG loading internal plugin
+INFO  2026-05-25T17:53:05 +0ms service=plugin name=hH loading internal plugin
+INFO  2026-05-25T17:53:05 +0ms service=plugin name=Y7 loading internal plugin
+INFO  2026-05-25T17:53:05 +0ms service=plugin name=lH loading internal plugin
+INFO  2026-05-25T17:53:05 +0ms service=plugin name=cH loading internal plugin
+INFO  2026-05-25T17:53:05 +0ms service=plugin name=dH loading internal plugin
+INFO  2026-05-25T17:53:05 +0ms service=plugin name=aH loading internal plugin
+INFO  2026-05-25T17:53:05 +0ms service=plugin name=XM loading internal plugin
+INFO  2026-05-25T17:53:05 +1ms service=bus type=* subscribing
+INFO  2026-05-25T17:53:05 +0ms service=lsp all LSPs are disabled
+INFO  2026-05-25T17:53:05 +1ms service=bus type=session.updated subscribing
+INFO  2026-05-25T17:53:05 +0ms service=bus type=message.updated subscribing
+INFO  2026-05-25T17:53:05 +0ms service=bus type=message.part.updated subscribing
+INFO  2026-05-25T17:53:05 +0ms service=bus type=session.diff subscribing
+INFO  2026-05-25T17:53:05 +0ms service=bus type=session.deleted subscribing
+INFO  2026-05-25T17:53:05 +0ms service=format all formatters are disabled
+INFO  2026-05-25T17:53:05 +0ms service=format init
+INFO  2026-05-25T17:53:05 +1ms service=file.watcher directory=/home/xraan/SourceGym/src init
+INFO  2026-05-25T17:53:05 +1ms service=file.watcher directory=/home/xraan/SourceGym/src platform=linux backend=inotify watcher backend
+INFO  2026-05-25T17:53:05 +1ms service=bus type=command.executed subscribing
+INFO  2026-05-25T17:53:05 +33ms service=default directory=/home/xraan/projects/ModernBench creating instance
+INFO  2026-05-25T17:53:05 +0ms service=project directory=/home/xraan/projects/ModernBench fromDirectory
+INFO  2026-05-25T17:53:05 +15ms service=vcs branch=master default_branch=master initialized
+INFO  2026-05-25T17:53:05 +0ms service=bus type=file.watcher.updated subscribing
+INFO  2026-05-25T17:53:05 +9ms service=default directory=/home/xraan/projects/ModernBench bootstrapping
+INFO  2026-05-25T17:53:05 +6ms service=config path=/home/xraan/.opencode/opencode.json loading
+INFO  2026-05-25T17:53:05 +0ms service=config path=/home/xraan/.opencode/opencode.jsonc loading
+INFO  2026-05-25T17:53:05 +3ms service=plugin name=EG loading internal plugin
+INFO  2026-05-25T17:53:05 +0ms service=plugin name=kG loading internal plugin
+INFO  2026-05-25T17:53:05 +0ms service=plugin name=hH loading internal plugin
+INFO  2026-05-25T17:53:05 +0ms service=plugin name=Y7 loading internal plugin
+INFO  2026-05-25T17:53:05 +0ms service=plugin name=lH loading internal plugin
+INFO  2026-05-25T17:53:05 +0ms service=plugin name=cH loading internal plugin
+INFO  2026-05-25T17:53:05 +0ms service=plugin name=dH loading internal plugin
+INFO  2026-05-25T17:53:05 +0ms service=plugin name=aH loading internal plugin
+INFO  2026-05-25T17:53:05 +0ms service=plugin name=XM loading internal plugin
+INFO  2026-05-25T17:53:05 +0ms service=bus type=* subscribing
+INFO  2026-05-25T17:53:05 +1ms service=lsp all LSPs are disabled
+INFO  2026-05-25T17:53:05 +0ms service=bus type=session.updated subscribing
+INFO  2026-05-25T17:53:05 +0ms service=bus type=message.updated subscribing
+INFO  2026-05-25T17:53:05 +0ms service=bus type=message.part.updated subscribing
+INFO  2026-05-25T17:53:05 +0ms service=bus type=session.diff subscribing
+INFO  2026-05-25T17:53:05 +0ms service=bus type=session.deleted subscribing
+INFO  2026-05-25T17:53:05 +0ms service=format all formatters are disabled
+INFO  2026-05-25T17:53:05 +0ms service=format init
+INFO  2026-05-25T17:53:05 +0ms service=file.watcher directory=/home/xraan/projects/ModernBench init
+INFO  2026-05-25T17:53:05 +0ms service=file.watcher directory=/home/xraan/projects/ModernBench platform=linux backend=inotify watcher backend
+INFO  2026-05-25T17:53:05 +1ms service=bus type=command.executed subscribing
+INFO  2026-05-25T17:53:05 +10ms service=session id=ses_19fbb2477ffeQGbJbgSzQDgwkD slug=clever-canyon version=1.15.10 projectID=global directory=/home/xraan/projects/ModernBench path= title=New session - 2026-05-25T17:53:05.929Z permission=[{"permission":"question","pattern":"*","action":"deny"},{"permission":"plan_enter","pattern":"*","action":"deny"},{"permission":"plan_exit","pattern":"*","action":"deny"}] cost=0 tokens={"input":0,"output":0,"reasoning":0,"cache":{"read":0,"write":0}} time={"created":1779731585929,"updated":1779731585929} created
+INFO  2026-05-25T17:53:05 +2ms service=bus type=session.created publishing
+INFO  2026-05-25T17:53:05 +0ms service=bus type=session.updated publishing
+INFO  2026-05-25T17:53:05 +5ms service=bus type=* subscribing
+INFO  2026-05-25T17:53:05 +0ms service=server event connected
+INFO  2026-05-25T17:53:05 +22ms service=vcs branch=master initialized
+INFO  2026-05-25T17:53:05 +0ms service=bus type=file.watcher.updated subscribing
+INFO  2026-05-25T17:53:05 +4ms service=bus type=session.next.agent.switched publishing
+INFO  2026-05-25T17:53:05 +2ms service=bus type=session.next.model.switched publishing
+INFO  2026-05-25T17:53:05 +2ms service=bus type=message.updated publishing
+INFO  2026-05-25T17:53:05 +2ms service=provider status=started state
+INFO  2026-05-25T17:53:05 +2ms service=bus type=message.part.updated publishing
+INFO  2026-05-25T17:53:05 +2ms service=bus type=session.updated publishing
+INFO  2026-05-25T17:53:06 +51ms service=provider init
+INFO  2026-05-25T17:53:06 +4ms service=bus type=session.status publishing
+INFO  2026-05-25T17:53:06 +0ms service=session.prompt session.id=ses_19fbb2477ffeQGbJbgSzQDgwkD step=0 loop
+INFO  2026-05-25T17:53:06 +24ms service=provider providerID=huggingface found
+INFO  2026-05-25T17:53:06 +0ms service=provider providerID=opencode found
+INFO  2026-05-25T17:53:06 +1ms service=provider providerID=openrouter found
+INFO  2026-05-25T17:53:06 +0ms service=provider providerID=openai found
+INFO  2026-05-25T17:53:06 +0ms service=provider status=completed duration=84 state
+INFO  2026-05-25T17:53:06 +1ms service=bus type=session.error publishing
+INFO  2026-05-25T17:53:06 +0ms service=bus type=session.status publishing
+INFO  2026-05-25T17:53:06 +1ms service=bus type=session.idle publishing
+ERROR 2026-05-25T17:53:06 +0ms service=server ref=err_0632b819 error= cause=ProviderModelNotFoundError: 
+    at <anonymous> (/$bunfs/root/chunk-cvtke2q5.js:657:60844)
+    at SessionPrompt.getModel (/$bunfs/root/chunk-xmz2metc.js:1679:1691)
+    at SessionPrompt.getModel (definition) (/$bunfs/root/chunk-xmz2metc.js:1678:1093)
+    at SessionPrompt.run (/$bunfs/root/chunk-xmz2metc.js:1680:1396)
+    at SessionPrompt.run (definition) (/$bunfs/root/chunk-xmz2metc.js:1679:924)
+    at SessionRunState.ensureRunning (/$bunfs/root/chunk-xmz2metc.js:1680:1366)
+    at SessionRunState.ensureRunning (definition) (/$bunfs/root/chunk-xmz2metc.js:964:5247)
+    at SessionPrompt.loop (/$bunfs/root/chunk-xmz2metc.js:1679:642)
+    at SessionPrompt.loop (definition) (/$bunfs/root/chunk-xmz2metc.js:1680:1302)
+    at SessionPrompt.prompt (/$bunfs/root/chunk-rw0qngzw.js:2:240141)
+    at SessionPrompt.prompt (definition) (/$bunfs/root/chunk-xmz2metc.js:1679:251) failed
+ERROR 2026-05-25T17:53:06 +1ms service=share-next type=message.updated cause={"_id":"Cause","failures":[{"_tag":"Fail","error":{"providerID":"nemotron-cascade2","modelID":"","suggestions":[],"_tag":"ProviderModelNotFoundError"}}]} share subscriber failed
+[91m[1mError: [0mModel not found: nemotron-cascade2/.
+[91m[1mError: [0m{
+  "name": "UnknownError",
+  "data": {
+    "message": "Unexpected server error. Check server logs for details.",
+    "ref": "err_0632b819"
+  }
+}
+INFO  2026-05-25T17:53:06 +1ms service=default directory=/home/xraan/SourceGym/src disposing instance
+INFO  2026-05-25T17:53:06 +1ms service=bus type=* unsubscribing
+INFO  2026-05-25T17:53:06 +0ms service=bus type=command.executed unsubscribing
+INFO  2026-05-25T17:53:06 +0ms service=bus type=session.deleted unsubscribing
+INFO  2026-05-25T17:53:06 +0ms service=bus type=session.diff unsubscribing
+INFO  2026-05-25T17:53:06 +0ms service=bus type=message.part.updated unsubscribing
+INFO  2026-05-25T17:53:06 +0ms service=bus type=message.updated unsubscribing
+INFO  2026-05-25T17:53:06 +0ms service=bus type=session.updated unsubscribing
+INFO  2026-05-25T17:53:06 +0ms service=bus type=file.watcher.updated unsubscribing

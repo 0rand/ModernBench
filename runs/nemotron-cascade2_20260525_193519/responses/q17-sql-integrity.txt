@@ -1,0 +1,95 @@
+We
+**Step 1 – Understand the integrity rules**
+
+| Issue | Expected relationship / rule |
+|-------|------------------------------|
+| **Orders without a matching customer** | Every `orders.customer_id` must reference a row in `customers`. |
+| **Products without a category** | Every `products.category_id` must reference a row in `categories`. |
+| **Reviews with an invalid rating** | `reviews.rating` should be one of the allowed values (e.g., 1‑5). |
+
+**Step 2 – Write SQLite queries that expose violations**
+
+Below are three independent SELECT statements you can run against your SQLite database. They return the rows that break each rule.
+
+```sql
+-- 1️⃣ Orders that have no matching customer
+SELECT
+    o.order_id,
+    o.order_date,
+    o.customer_id,
+    o.total_amount
+FROM
+    orders AS o
+LEFT JOIN
+    customers AS c
+ON  o.customer_id = c.customer_id
+WHERE
+    c.customer_id IS NULL;   -- ← no parent customer found
+
+
+-- 2️⃣ Products that have no associated category
+SELECT
+    p.product_id,
+    p.product_name,
+    p.category_id,
+    p.price
+FROM
+    products AS p
+LEFT JOIN
+    categories AS cat
+ON  p.category_id = cat.category_id
+WHERE
+    cat.category_id IS NULL;   -- ← no parent category found
+
+
+-- 3️⃣ Reviews whose rating is not in the allowed range (example: 1‑5)
+SELECT
+    r.review_id,
+    r.product_id,
+    r.customer_id,
+    r.rating,
+    r.comment,
+    r.review_date
+FROM
+    reviews AS r
+WHERE
+    r.rating NOT IN (1, 2, 3, 4, 5);   -- adjust the list if you allow other values
+```
+
+**How to run them with the MCP tool**
+
+If you have the MCP (Model‑Checking‑Protocol) wrapper for SQLite, you can feed it the above statements one after another. A typical workflow looks like this:
+
+```bash
+# Assuming the MCP CLI is installed and the DB file is ./shop.db
+mcp sqlite query --db shop.db --sql "
+SELECT ... (first query) ;
+SELECT ... (second query) ;
+SELECT ... (third query);
+"
+```
+
+The tool will return the result sets for each query. Any rows returned indicate a data‑integrity problem.
+
+**Step 3 – What to do with the findings**
+
+| Issue | Typical fix |
+|-------|-------------|
+| Orders → missing customer | Either delete the orphaned order rows or insert the missing customer record (or set `customer_id` to a valid foreign key). |
+| Products → missing category | Insert a default “Uncategorized” row into `categories` and update the orphaned products to point at it, then add a foreign‑key constraint to prevent future orphans. |
+| Reviews → bad rating | Correct the rating values (e.g., clamp to the nearest valid value) and add a CHECK constraint: `CHECK (rating BETWEEN 1 AND 5)`. |
+
+**Step 4 – Prevent recurrence**
+
+After cleaning the data, enforce referential integrity at the schema level:
+
+```sql
+PRAGMA foreign_keys = ON;
+
+ALTER TABLE orders
+ADD CONSTRAINT fk_orders_customer
+FOREIGN KEY (customer_id) REFERENCES customers(customer_id);
+
+ALTER TABLE products
+ADD CONSTRAINT fk_products_category
+FOREIGN KEY (

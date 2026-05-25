@@ -1,0 +1,26 @@
+We
+**Routing strategy – “Two‑big / Six‑small” tiered dispatcher**
+
+| Tier | Typical request type | KV cost per request | Max concurrent slots | How we use the slot |
+|------|----------------------|---------------------|----------------------|----------------------|
+| **A – Repo‑heavy** | *Agent that needs the whole repository (or a large slice of it) plus a planning step* – e.g. “write a new feature that touches files X, Y, Z”. | ~350 k–400 k KV tokens (≈ full repo + plan) | **2** (the two 400 k slots) | • Reserve these slots exclusively for *long‑context* agents. <br>• When a request arrives, check if the projected KV usage > ~250 k. If yes, place it in Tier A. <br>• Because the repo context is static for a given commit, we can **share the KV cache** between the two slots by re‑using the same underlying key/value tensors (see “Cache‑reuse” below). |
+| **B – Worker‑light** | *Short worker calls* – e.g. “run unit test on file F”, “lint this function”, “run a single LLM call with a few lines of code”. | ≤ 120 k KV tokens (often < 60 k) | **6** (the six 120 k slots) | • All other requests go here. <br>• Batch as many light calls as possible into a single 120 k slot (e.g., combine several lint checks or test runs that share the same repo snapshot). <br>• Dynamically shrink the KV window for a batch if the total token count drops below 80 k, freeing headroom for another batch. |
+
+---
+
+### Why this works for the *agentic coding workflow*
+
+1. **Long repo context is rare but expensive**  
+   - In an agentic coding loop the *planner* usually needs the entire codebase (or a large subset) to decide where to edit.  
+   - Those moments are infrequent (once per feature or bug‑fix) and can tolerate a slightly higher latency because they drive the overall direction of the run.
+
+2. **Short worker calls dominate the tail**  
+   - After the planner decides on a change, dozens of tiny actions follow: compile a single file, run a linter, execute a single test, fetch a docstring.  
+   - Each of those consumes far less KV than the full repo, so we can afford many of them in parallel.
+
+3. **KV budget is a hard ceiling, not a per‑request guarantee**  
+   - The model’s 1 M‑token context window means the *sum* of KV tokens across all active requests must stay ≤ 1 M.  
+   - By capping Tier A at 2 × 400 k = 800 k KV and Tier B at 6 × 120 k = 720 k KV, we keep a safety margin (≈ 180 k) for bookkeeping, attention‑mask overhead, and occasional spikes.
+
+4. **Cache‑reuse reduces duplication**  
+   - The repository snapshot used for Tier A does not change during a single

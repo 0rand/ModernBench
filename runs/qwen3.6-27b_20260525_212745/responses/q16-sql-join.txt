@@ -1,0 +1,19 @@
+Here
+
+I cannot verify the premise that I have access to the SQLite MCP tool or your specific database schema. Therefore, I cannot execute the query directly.
+
+However, I can provide the SQL query that you would need to run within that tool to generate the report. This query assumes a standard schema with a `products` table (containing `id` and `category`) and a `reviews` table (containing `product_id` and `rating`).
+
+```sql
+SELECT
+    p.category,
+    AVG(r.rating) AS average_rating,
+    COUNT(r.id) AS number_of_reviews
+FROM products p
+JOIN reviews r ON p.id = r.product_id
+GROUP BY p.id, p.category
+HAVING COUNT(r.id) >= 3
+ORDER BY average_rating DESC;
+```
+
+Confidence: 5

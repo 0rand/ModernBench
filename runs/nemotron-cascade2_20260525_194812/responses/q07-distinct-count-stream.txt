@@ -1,0 +1,8 @@
+We
+**Algorithm – HyperLogLog (HLL) sketch**
+
+| Step | What we do | Why it works |
+|------|------------|--------------|
+| **1. Choose a sketch size** | Pick a register count `m = 2^p`. With `p = 12` we get `m = 4096` registers. Each register stores a small counter (typically 5 bits → values 0‑31). | The relative standard error of HLL is ≈ 1.04 / √m. For `m = 4096` this is ≈ 0.005  (0.5 %), well inside the 2 % budget. |
+| **2. Allocate memory** | Allocate an array `M[0 … m‑1]` of `p`‑bit counters. 4096 × 5 bits ≈ 2.5 KB; even with 8‑bit bytes it is < 32 KB. This comfortably fits into the 256 MB budget, leaving plenty of space for the input buffer, I/O, etc. | The sketch is *sub‑linear*: memory does **not** depend on the stream length (100 M items) but only on the desired error tolerance. |
+| **3. Hash each incoming integer** | For each integer `x` compute a 64‑bit hash `h = Hash(x)`. Split `h` into two parts: <br>• The first `p` bits (`b₁…b_p`) are used as the **register index**
